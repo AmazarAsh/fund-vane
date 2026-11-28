@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 本地数据与生成物：每个人的自选、行情缓存、看板都不同，不入库
+# 注意只锚定根目录的 dashboard.html（生成物）；fundreview/templates/ 下的同名模板必须入库
+/data/
+/dashboard.html
+
+# 个人配置：clone 后复制 watchlist.example.json 为 watchlist.json
+/watchlist.json
+
+# 工具目录
+.zcode/

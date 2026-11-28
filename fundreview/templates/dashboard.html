@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日复盘</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1f2933;--muted:#6b7280;--border:#e4e7ec;--up:#d64550;--down:#2a9d6e;--accent:#2563eb}
+*{box-sizing:border-box}
+[hidden]{display:none!important}   /* 卡片靠 hidden 屐藏；作者样式里的 display:flex 会盖掉浏览器默认规则，这里补上 */
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:baseline;gap:4px 24px;flex-wrap:wrap;padding:12px 24px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:17px;font-weight:600}
+header .when{margin-left:10px;font-size:12px;color:var(--muted)}
+header .asof{font-size:12px;color:var(--muted)}
+.layout{max-width:1880px;margin:0 auto;padding:0 14px 56px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.colmain{min-width:0}
+.side{position:sticky;top:64px;display:flex;flex-direction:column;gap:14px}
+.mngbtn{font:inherit;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;padding:1px 7px;cursor:pointer;flex:none;white-space:nowrap}
+.mngbtn:hover{color:var(--accent);border-color:var(--accent)}
+.mngbtn.danger{color:#b91c1c;border-color:#f3c1c1}
+.sortlist{margin:4px 0 6px}
+.sortrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;margin:0 0 8px;background:#f8f9fb;cursor:grab}
+.sortrow:hover{border-color:#c8d2e0}
+.sortrow.dragging{opacity:.45}
+.sortrow.drop-hint{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sortrow .sidx{color:#9ca3af;font-size:11px;flex:none}
+.sortrow .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.sortrow .sid{color:#9ca3af;font-size:11px;flex:none}
+.sortrow .shandle{color:#9ca3af;font-size:16px;letter-spacing:2px;cursor:grab;user-select:none;flex:none}
+.mform{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px}
+.mform input{font:inherit;font-size:12px;flex:1;min-width:120px;border:1px solid var(--border);border-radius:5px;padding:3px 8px}
+.ssidehead{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:2px}
+.ssidehead .mngbtn{margin-left:auto}
+.sblock{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stitle{font-size:13px;font-weight:600;margin:0 0 12px}
+.gbar{position:relative;height:18px;margin-top:20px;border-radius:8px;background:linear-gradient(90deg,#c94f4f,#e0a63e 50%,#57a56b)}
+.glbl{position:absolute;top:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,.95);font-size:10px;font-weight:600;text-shadow:0 0 2px rgba(0,0,0,.3)}
+.ghistrow{position:relative;height:22px}
+.ghist{position:absolute;top:2px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.ghist .gtri-up{display:block;margin:0 auto;width:0;height:0;border:5px solid transparent;border-bottom-color:#334155}
+.ghist .gtag{display:inline-block;background:#fff;border:1px solid #cbd5e1;color:#334155;font-size:11px;line-height:16px;padding:0 6px;border-radius:4px}
+.gmark{position:absolute;top:-20px;transform:translateX(-50%);text-align:center;pointer-events:none}
+.gmark .gval{display:inline-block;background:#334155;color:#fff;font-size:11px;line-height:18px;padding:0 6px;border-radius:4px}
+.gmark .gtri{display:block;margin:0 auto;width:0;height:0;border:5px solid transparent;border-top-color:#334155}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.pill{font-size:13px;font-weight:600;padding:2px 14px;border-radius:6px}
+.pill.yes{background:#e3f4ea;color:#1b7f52}
+.pill.no{background:#fde2e4;color:#b91c1c}
+.snote{margin-top:9px;font-size:11px;color:var(--muted);line-height:1.7}
+.vstrip{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:12px}
+.vtag{color:var(--muted);flex:none}
+.vval{font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.vbar{flex:1;height:12px;border-radius:6px;position:relative;background:linear-gradient(90deg,#3f9d68 0 20%,#a9cba0 20% 50%,#e6c063 50% 80%,#d0564a 80%)}
+.vbar-wait{background:#e6e9ee}
+.vpin{position:absolute;top:-3px;width:3px;height:18px;background:#334155;border-radius:1px;transform:translateX(-50%)}
+.vpin::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-5px;width:0;height:0;border:4px solid transparent;border-top-color:#334155}
+.vpct{flex:none;font-weight:600;min-width:74px;text-align:right}
+.vpct.dim{color:var(--muted);font-weight:400}
+@media (max-width:1280px){.layout{grid-template-columns:1fr}.side{position:static;order:-1;flex-direction:row;flex-wrap:wrap}.side .sblock{flex:1 1 260px}.side .ssidehead{flex:1 1 100%}}
+h2{margin:26px 0 12px;font-size:15px;font-weight:600;scroll-margin-top:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(580px,1fr));gap:16px;align-items:start}
+.funds{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px 6px}
+.empty{color:var(--muted);font-size:13px;padding:22px 16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.name{font-size:16px;font-weight:600}
+.tag{padding:1px 7px;border-radius:4px;background:#f1f3f6;color:var(--muted);font-size:11px}
+.badge{padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.lv0{background:#e3f4ea;color:#1b7f52}.lv1{background:#eef6e4;color:#4d7c0f}.lv2{background:#fdf3d7;color:#92400e}.lv3{background:#ffe8d6;color:#c2410c}.lv4{background:#fde2e4;color:#b91c1c}
+.controls{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.controls .sep{width:1px;height:12px;background:var(--border)}
+.controls span{display:inline-flex;gap:2px;flex-wrap:wrap}
+.controls button{font:inherit;color:inherit;background:none;border:0;border-radius:4px;padding:1px 6px;cursor:pointer}
+.controls button:hover{color:var(--text)}
+.controls button.on{color:var(--accent);background:#e9effd}
+.controls label{display:inline-flex;align-items:center;gap:2px;padding:0 3px;cursor:pointer;user-select:none}
+.controls input{margin:0;accent-color:var(--accent)}
+.stats{display:flex;gap:6px 22px;flex-wrap:wrap;margin:10px 0 2px}
+.stat .k{font-size:11px;color:var(--muted)}
+.stat .v{font-size:15px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.banner{margin-top:10px;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.7}
+.banner.warn{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa}
+.banner.info{color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe}
+.sub{margin-top:8px;font-size:12px;color:var(--muted)}
+.placeholder{height:150px;margin:12px 0 10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:#fafbfc;border:1px dashed var(--border);border-radius:8px}
+.chart{height:330px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.hint{align-self:center;margin:12px 0;padding:18px;border:1px dashed var(--border);border-radius:8px;color:var(--muted);font-size:12px;line-height:1.8}
+.hint code{font-family:Consolas,monospace;color:var(--text);background:#f1f3f6;padding:0 4px;border-radius:3px}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 24px}   /* 默认 stretch：同一行两个分类等高 */
+@media (max-width:1180px){.cats{grid-template-columns:1fr}}
+.cat{min-width:0;border-radius:16px;padding:10px;border:1px solid transparent;box-shadow:0 1px 3px rgba(16,24,40,.05)}   /* 色板 = 白卡的均匀边框 */
+.cat.dragging{opacity:.45}
+.cat.drop-hint{outline:2px dashed var(--accent);outline-offset:3px}
+.cat .inner{height:100%;display:flex;flex-direction:column;background:var(--card);border-radius:10px;padding:8px 12px 8px}
+/* contain:size 很关键：ECharts 会把画布的固定像素高度写进容器，如果这个值参与行高计算，
+   行高和画布会互相撑大、无限循环；contain:size 让容器尺寸只由弹性布局决定 */
+.cat .inner .card{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;padding:0}
+.cat .inner .card .chart{flex:1;min-height:330px;height:auto;contain:size}
+.chead{display:flex;align-items:center;gap:8px;margin:0 0 8px;cursor:grab;user-select:none;flex-wrap:wrap;row-gap:6px}
+.chead:active{cursor:grabbing}
+.chead .gname{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.chead .cdot{width:9px;height:9px;border-radius:3px;flex:none}
+.chead .count{font-size:12px;color:#9ca3af}
+.chead .spacer{flex:1}
+.chead .garrow{font:inherit;font-size:15px;line-height:1;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;width:30px;height:27px;cursor:pointer}
+.chead button:hover{color:var(--accent);border-color:var(--accent)}
+.chead .pos{font-size:12px;color:var(--muted);min-width:36px;text-align:center}
+.enlarge{font:inherit;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.enlarge:hover{color:var(--accent);border-color:var(--accent)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:22px}
+.floatwin{background:var(--card);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.35);width:min(1400px,94vw);height:min(88vh,960px);display:flex;flex-direction:column;padding:12px 18px}
+.floatwin.sortwin{width:min(680px,94vw);height:auto;max-height:88vh;overflow:auto}
+.sortlist{margin:2px 0 6px}
+.floatbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.floatbar .where{font-size:12px;color:var(--muted);margin:0 4px}
+.floatbar .spacer{flex:1}
+.floatbar button{font:inherit;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 12px;cursor:pointer}
+.floatbar button:hover{border-color:var(--accent);color:var(--accent)}
+.card.large{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 2px 0;border:0;overflow:auto}
+.card.large .chart{flex:1;min-height:340px;height:auto}
+.card.large .enlarge{display:none}
+body.noscroll{overflow:hidden}
+@media (max-width:1180px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>每日复盘<span class="when">生成于 __GENERATED__</span></h1>
+  <div class="asof" id="asof"></div>
+</header>
+<main class="layout">
+  <div class="colmain">
+    <h2>参考指标</h2>
+    <div class="cats" id="indices"></div>
+    <h2>我的基金</h2>
+    <div class="funds" id="funds"></div>
+  </div>
+  <aside class="side" id="side"><div class="ssidehead">市场信号</div></aside>
+</main>
+<script src="static/echarts.min.js"></script>
+<script>window.__DATA__ = /*__DASHBOARD_DATA__*/;</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = window.__DATA__;
+  // 服务模式（review.cmd serve）下页面右侧出现管理按钮；双击 file:// 打开时是纯查看模式
+  var MANAGE = location.protocol === 'http:';
+  function api(path, body) {
+    return fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                   body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+  }
+  function afterOk(r) { if (r.ok) { location.reload(); } else { window.alert(r.message); } }
+
+  // 在参照元素后面插一行输入表单；确定时回调 onOk(输入值, 表单)
+  function inlineForm(afterEl, placeholder, onOk) {
+    var form = el('div', 'mform');
+    var input = el('input');
+    input.placeholder = placeholder;
+    var ok = el('button', 'mngbtn', '确定');
+    var cancel = el('button', 'mngbtn', '取消');
+    ok.onclick = function () {
+      var v = input.value.trim();
+      if (!v) { return; }
+      onOk(v, form);
+    };
+    input.onkeydown = function (e) { if (e.key === 'Enter') { ok.click(); } };
+    cancel.onclick = function () { form.remove(); };
+    form.appendChild(input);
+    form.appendChild(ok);
+    form.appendChild(cancel);
+    afterEl.parentNode.insertBefore(form, afterEl.nextSibling);
+    input.focus();
+    return form;
+  }
+
+  // 两段式确认：第一次点击变成"××?"，再点执行，3 秒不点自动还原
+  function twoStep(btn, onOk) {
+    if (btn.dataset.armed) { onOk(btn); return; }
+    btn._orig = btn.onclick;
+    btn.dataset.armed = '1';
+    btn.textContent += '?';
+    btn.classList.add('danger');
+    btn.onclick = function () { onOk(btn); };
+    setTimeout(function () {
+      if (!btn.dataset.armed) { return; }
+      btn.dataset.armed = '';
+      btn.textContent = btn.textContent.replace(/\?$/, '');
+      btn.classList.remove('danger');
+      btn.onclick = btn._orig;
+    }, 3000);
+  }
+  var UP = '#d64550', DOWN = '#2a9d6e', MUTED = '#6b7280', BORDER = '#e4e7ec', GRID = '#eef0f3', ACCENT = '#2563eb';
+  var MA_COLORS = { 5: '#d97706', 10: '#0ea5e9', 20: '#db2777', 60: '#7c3aed', 120: '#a16207', 250: '#475569' };
+  var VIX_COLOR = '#334155';     // 叠加的恐慌指数线
+  var ALL_MA = [5, 10, 20, 60, 120, 250];
+  var RANGE_LABELS = { 1: '1月', 3: '3月', 6: '6月', 12: '1年', 36: '3年', 0: '全部' };
+  var charts = [];
+
+  // 分档着色的指标。edges 是前几档的上界，最后一档到 top；lines 是要画虚线的阈值。
+  // 两者的"坏"方向相反：VIX 越高越恐慌，恐惧与贪婪指数越低越恐慌。
+  var GAUGES = {
+    vix: {
+      edges: [15, 20, 25, 30], top: 35, lines: [20, 30], digits: 2,
+      labels: ['低波动', '正常', '警惕', '偏高', '恐慌'],
+      classes: ['lv0', 'lv1', 'lv2', 'lv3', 'lv4'],
+      colors: ['rgba(42,157,110,.07)', 'rgba(163,163,122,.09)', 'rgba(217,119,6,.08)', 'rgba(234,88,12,.09)', 'rgba(214,69,80,.10)']
+    },
+    fg: {
+      edges: [25, 45, 55, 75], top: 100, lines: [], digits: 1, fixed: [0, 100],
+      labels: ['极度恐惧', '恐惧', '中性', '贪婪', '极度贪婪'],
+      classes: ['lv4', 'lv3', 'lv2', 'lv1', 'lv0'],
+      colors: ['rgba(214,69,80,.13)', 'rgba(214,69,80,.05)', 'rgba(217,119,6,.07)', 'rgba(42,157,110,.05)', 'rgba(42,157,110,.13)']
+    }
+  };
+  // CNN 接口给的英文分档
+  var RATINGS = { 'extreme fear': '极度恐惧', 'fear': '恐惧', 'neutral': '中性', 'greed': '贪婪', 'extreme greed': '极度贪婪' };
+
+  // ---------------------------------------------------------------- 小工具
+
+  // 返回 { label: 档位名, cls: 徽标配色, index: 第几档 }
+  function zone(kind, v) {
+    var edges = GAUGES[kind].edges, i;
+    for (i = 0; i < edges.length; i++) {
+      if (v < edges[i]) { break; }
+    }
+    return { label: GAUGES[kind].labels[i], cls: GAUGES[kind].classes[i], index: i };
+  }
+
+  function el(tag, cls, html) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (html != null) { node.innerHTML = html; }
+    return node;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function isNum(v) { return v !== null && v !== undefined && isFinite(v); }
+
+  // 价格 / 净值的小数位：按数量级决定，净值 4 位，小价格 3 位，大指数 2 位
+  function digitsOf(c) {
+    var top = 0, i;
+    for (i = 0; i < c.length; i++) { if (isNum(c[i]) && c[i] > top) { top = c[i]; } }
+    return top < 5 ? 4 : top < 100 ? 3 : 2;
+  }
+
+  function fmt(v, d) { return isNum(v) ? v.toFixed(d) : '—'; }
+  function pctCls(v) { return !isNum(v) || v === 0 ? '' : v > 0 ? 'up' : 'down'; }
+  function pctTxt(v) { return isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '—'; }
+  function dot(color) {
+    return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';margin-right:6px"></span>';
+  }
+  function stat(label, value, cls) {
+    return '<div class="stat"><div class="k">' + label + '</div><div class="v ' + (cls || '') + '">' + value + '</div></div>';
+  }
+  function pctStat(label, v) { return stat(label, pctTxt(v), pctCls(v)); }
+  // 恐惧与贪婪指数是 0~100 的读数：和之前比变化多少"点"，不带涨跌配色（涨不一定代表好）
+  function pointStat(label, v) { return stat(label, isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(1) : '—'); }
+
+  function statsHtml(stats, label, d, fund) {
+    if (!stats || !isNum(stats.last)) { return ''; }
+    return '<div class="stats">' + stat(label, fmt(stats.last, d))
+      + pctStat('当日', stats.pct_1d) + pctStat('近5日', stats.pct_5d)
+      + pctStat('近20日', stats.pct_20d) + pctStat('近60日', stats.pct_60d)
+      + (fund ? pctStat('今年来', stats.ytd) + pctStat('距52周高点', stats.drawdown) + pctStat('相对MA20', stats.vs_ma20)
+              : pctStat('相对MA20', stats.vs_ma20) + pctStat('相对MA60', stats.vs_ma60))
+      + '</div>';
+  }
+
+  function ma(values, n) {
+    var out = new Array(values.length), total = 0, i, v;
+    for (i = 0; i < values.length; i++) {
+      v = values[i];
+      total += isNum(v) ? v : 0;
+      if (i >= n) {
+        v = values[i - n];
+        total -= isNum(v) ? v : 0;
+      }
+      out[i] = i >= n - 1 ? total / n : null;
+    }
+    return out;
+  }
+
+  var vixMap = null;
+
+  // 把 VIX 按日期对齐到任意走势上：当天没有 VIX 读数的（周末、A 股与美股日历不同）沿用最近一个收盘值
+  function vixAlign(dates) {
+    if (!vixMap) {
+      vixMap = {};
+      var v = DATA.indices.filter(function (s) { return s.id === 'VIX'; })[0];
+      if (v) { v.dates.forEach(function (d, i) { vixMap[d] = v.c[i]; }); }
+    }
+    var out = [], last = null;
+    dates.forEach(function (d) {
+      if (isNum(vixMap[d])) { last = vixMap[d]; }
+      out.push(last);
+    });
+    return out;
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function weekKey(date) {
+    var t = new Date(date + 'T00:00:00');
+    t.setDate(t.getDate() - (t.getDay() + 6) % 7);          // 回到本周一
+    return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  }
+
+  // 日K 合成周K：开 = 本周第一根的开，收 = 最后一根的收，高 / 低取极值
+  function weekly(s) {
+    var out = { dates: [], o: [], h: [], l: [], c: [], v: [] }, vol = s.v || [], last = -1, i, k;
+    for (i = 0; i < s.dates.length; i++) {
+      if (weekKey(s.dates[i]) !== last) {
+        last = weekKey(s.dates[i]);
+        out.dates.push(s.dates[i]);
+        out.o.push(s.o[i]);
+        out.h.push(s.h[i]);
+        out.l.push(s.l[i]);
+        out.c.push(s.c[i]);
+        out.v.push(isNum(vol[i]) ? vol[i] : 0);
+      } else {
+        k = out.dates.length - 1;
+        out.dates[k] = s.dates[i];
+        out.h[k] = Math.max(out.h[k], s.h[i]);
+        out.l[k] = Math.min(out.l[k], s.l[i]);
+        out.c[k] = s.c[i];
+        out.v[k] += isNum(vol[i]) ? vol[i] : 0;
+      }
+    }
+    return out;
+  }
+
+  // 从最后一根往前数 months 个月，返回起始下标
+  function rangeStart(dates, months) {
+    if (!months || dates.length < 2) { return 0; }
+    var last = new Date(dates[dates.length - 1] + 'T00:00:00');
+    last.setMonth(last.getMonth() - months);
+    var cutoff = last.getTime(), i;
+    for (i = 0; i < dates.length; i++) {
+      if (new Date(dates[i] + 'T00:00:00').getTime() >= cutoff) { return i; }
+    }
+    return 0;
+  }
+
+  // 刻度是整数就不带小数（VIX 的 20、25 不必写成 20.00、25.00）
+  function axisLabel(digits) {
+    return function (v) {
+      if (Math.abs(v) >= 1000) { return v.toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+      return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(digits);
+    };
+  }
+
+  // ---------------------------------------------------------------- 图表
+
+  function mount(dom, build, group) {
+    var chart = echarts.init(dom);
+    chart._build = build;
+    if (group) { chart.group = group; }
+    chart.setOption(build(), true);
+    charts.push(chart);
+    return chart;
+  }
+
+  function tooltip(d, digits, st, o) {
+    return function (params) {
+      if (!params || !params.length) { return ''; }
+      var i = params[0].dataIndex;
+      var html = '<div style="font-size:11px;color:#94a3b8">' + d.dates[i] + '</div>';
+      var value = o.candles
+        ? '开 ' + fmt(d.o[i], digits) + '&ensp;收 ' + fmt(d.c[i], digits)
+          + '<br>高 ' + fmt(d.h[i], digits) + '&ensp;低 ' + fmt(d.l[i], digits)
+        : fmt(d.c[i], digits);
+      var color = o.candles ? (d.c[i] >= d.o[i] ? UP : DOWN) : (o.color || ACCENT);
+      html += '<div>' + dot(color) + esc(o.name) + '&ensp;' + value + '</div>';
+      st.ma.forEach(function (k) {
+        if (isNum(o._ma[k][i])) {
+          html += '<div>' + dot(MA_COLORS[k]) + 'MA' + k + '&ensp;' + fmt(o._ma[k][i], digits) + '</div>';
+        }
+      });
+      if (o._vix && isNum(o._vix[i])) {
+        html += '<div>' + dot(VIX_COLOR) + 'VIX&ensp;' + o._vix[i].toFixed(2) + '</div>';
+      }
+      if (o.extra) { html += o.extra(d, i); }
+      return html;
+    };
+  }
+
+  // o: { candles 画 K 线还是折线, volume 是否带成交量, name, color, gauge 分档指标的种类, extra(提示框附加行) }
+  function priceOption(s, st, o) {
+    var d = st.period === 'week' ? weekly(s) : s;
+    var digits = o.gauge ? GAUGES[o.gauge].digits : digitsOf(d.c);
+    var n = d.dates.length;
+    var zoomStart = n > 1 ? rangeStart(d.dates, st.range) / (n - 1) * 100 : 0;
+    var withVolume = !!(o.volume && d.v && d.v.some(isNum));
+    var series = [];
+    var head;
+
+    if (o.candles) {
+      head = {
+        name: o.name, type: 'candlestick',
+        data: d.c.map(function (_, i) { return [d.o[i], d.c[i], d.l[i], d.h[i]]; }),    // ECharts 的顺序：开、收、低、高
+        itemStyle: { color: UP, color0: DOWN, borderColor: UP, borderColor0: DOWN }
+      };
+    } else {
+      head = {
+        name: o.name, type: 'line', data: d.c, showSymbol: false,
+        lineStyle: { width: 1.6, color: o.color || ACCENT }, itemStyle: { color: o.color || ACCENT }
+      };
+      if (o.gauge) {
+        // 背景按档位着色，阈值处画虚线
+        var g = GAUGES[o.gauge];
+        var top = g.fixed ? g.fixed[1] : Math.max(g.top, Math.max.apply(null, d.c.filter(isNum)));
+        var bottom = g.fixed ? g.fixed[0] : 0;
+        var bands = [], i;
+        for (i = 0; i <= g.edges.length; i++) {
+          bands.push([{ yAxis: i === 0 ? bottom : g.edges[i - 1], itemStyle: { color: g.colors[i] } },
+                      { yAxis: i < g.edges.length ? g.edges[i] : top }]);
+        }
+        head.markArea = { silent: true, data: bands };
+        head.markLine = {
+          silent: true, symbol: 'none',
+          label: { show: true, position: 'insideEndTop', fontSize: 10, color: MUTED },
+          lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 },
+          data: g.lines.map(function (v) { return { yAxis: v }; })
+        };
+      }
+    }
+    series.push(head);
+
+    o._d = d;
+    o._ma = {};
+    st.ma.forEach(function (k) {
+      o._ma[k] = ma(d.c, k);
+      series.push({
+        name: 'MA' + k, type: 'line', data: o._ma[k], showSymbol: false,
+        lineStyle: { width: 1, color: MA_COLORS[k] }, itemStyle: { color: MA_COLORS[k] }
+      });
+    });
+
+    // VIX 叠加：右侧独立刻度，虚线；勾选了才画
+    o._vix = null;
+    if (st.vix && !o.noVix) {
+      o._vix = vixAlign(d.dates);
+      series.push({
+        name: 'VIX', type: 'line', data: o._vix, yAxisIndex: 1, showSymbol: false,
+        lineStyle: { width: 1.3, color: VIX_COLOR, type: [4, 3] }, itemStyle: { color: VIX_COLOR }
+      });
+    }
+
+    if (withVolume) {
+      series.push({
+        name: '成交量', type: 'bar', xAxisIndex: 1, yAxisIndex: o._vix ? 2 : 1, barWidth: '60%',
+        data: d.v.map(function (v, i) {
+          return { value: v, itemStyle: { color: d.c[i] >= d.o[i] ? 'rgba(214,69,80,.45)' : 'rgba(42,157,110,.45)' } };
+        })
+      });
+    }
+
+    // 右侧留够宽度，最后一个日期标签才不会被裁掉；叠加 VIX 时右侧还要放第二条刻度
+    var rightPad = o._vix ? 76 : 46;
+    var grid = [{ left: 70, right: rightPad, top: 34, height: withVolume ? '57%' : '68%' }];
+    var xAxis = [{
+      type: 'category', data: d.dates, boundaryGap: !!o.candles,
+      axisLine: { lineStyle: { color: BORDER } }, axisTick: { show: false },
+      axisLabel: { color: MUTED, fontSize: 10, hideOverlap: true }
+    }];
+    var g = o.gauge ? GAUGES[o.gauge] : null;
+    var yAxis = [{
+      scale: true, splitNumber: 5, splitLine: { lineStyle: { color: GRID } },
+      min: g && g.fixed ? g.fixed[0] : null, max: g && g.fixed ? g.fixed[1] : null,
+      axisLabel: { color: MUTED, fontSize: 10, formatter: axisLabel(Math.min(digits, 3)) }
+    }];
+    if (o._vix) {                                    // VIX 的右侧独立刻度
+      yAxis.push({ scale: true, splitNumber: 4, splitLine: { show: false },
+                   axisLabel: { color: MUTED, fontSize: 10, formatter: axisLabel(0) } });
+    }
+    var zoomAxes = 0;
+    if (withVolume) {
+      grid.push({ left: 70, right: rightPad, top: '77%', height: '12%' });
+      xAxis.push({
+        type: 'category', gridIndex: 1, data: d.dates, boundaryGap: true, axisLabel: { show: false },
+        axisLine: { lineStyle: { color: BORDER } }, axisTick: { show: false }
+      });
+      yAxis.push({ scale: true, gridIndex: 1, axisLabel: { show: false }, splitLine: { show: false } });
+      zoomAxes = [0, 1];
+    }
+
+    return {
+      animation: false,
+      legend: {
+        top: 0, left: 0, selectedMode: false, icon: 'roundRect', itemWidth: 10, itemHeight: 3, itemGap: 12,
+        textStyle: { color: MUTED, fontSize: 11 },
+        data: [o.name].concat(st.ma.map(function (k) { return 'MA' + k; })).concat(o._vix ? ['VIX'] : [])
+      },
+      tooltip: {
+        trigger: 'axis', confine: true,
+        axisPointer: { type: 'cross', label: { backgroundColor: '#334155', fontSize: 10 } },
+        formatter: tooltip(d, digits, st, o)
+      },
+      axisPointer: { link: [{ xAxisIndex: 'all' }] },
+      grid: grid,
+      xAxis: xAxis,
+      yAxis: yAxis,
+      dataZoom: [
+        { type: 'inside', xAxisIndex: zoomAxes, start: zoomStart, end: 100 },
+        {
+          type: 'slider', xAxisIndex: zoomAxes, start: zoomStart, end: 100, bottom: 4, height: 16,
+          borderColor: 'transparent', backgroundColor: '#fff', fillerColor: 'rgba(37,99,235,.10)',
+          dataBackground: { lineStyle: { color: '#cbd5e1' }, areaStyle: { color: '#f1f5f9' } },
+          selectedDataBackground: { lineStyle: { color: '#94a3b8' }, areaStyle: { color: '#e2e8f0' } },
+          handleStyle: { color: '#cbd5e1' }, moveHandleStyle: { color: '#cbd5e1' },
+          textStyle: { color: MUTED, fontSize: 10 }
+        }
+      ],
+      series: series
+    };
+  }
+
+  // ---------------------------------------------------------------- 控件
+
+  // st 是这张卡片的图表状态；点任何控件都会调 redraw() 重画这张卡片的所有图
+  function controls(st, redraw, extra, withVix) {
+    var box = el('div', 'controls');
+    function group(values, key, labelOf) {
+      var wrap = el('span');
+      values.forEach(function (v) {
+        var button = el('button', null, esc(labelOf(v)));
+        button._key = key;
+        button._val = v;
+        button.onclick = function () { st[key] = v; redraw(); };
+        wrap.appendChild(button);
+      });
+      box.appendChild(wrap);
+    }
+    group([1, 3, 6, 12, 36, 0], 'range', function (m) { return RANGE_LABELS[m]; });
+    box.appendChild(el('span', 'sep'));
+    group(['day', 'week'], 'period', function (p) { return p === 'day' ? '日K' : '周K'; });
+    box.appendChild(el('span', 'sep'));
+    var mas = el('span');
+    ALL_MA.forEach(function (k) {
+      var label = el('label', null, '<input type="checkbox"> MA' + k);
+      var input = label.firstChild;
+      input.checked = st.ma.indexOf(k) >= 0;
+      input.onchange = function () {
+        st.ma = input.checked ? st.ma.concat([k]) : st.ma.filter(function (x) { return x !== k; });
+        st.ma.sort(function (a, b) { return a - b; });
+        redraw();
+      };
+      mas.appendChild(label);
+    });
+    box.appendChild(mas);
+    if (withVix) {                   // 叠加同期的 VIX，画在右侧的独立刻度上
+      var vlabel = el('label', null, '<input type="checkbox"> VIX');
+      var vinput = vlabel.firstChild;
+      vinput.checked = !!st.vix;
+      vinput.onchange = function () { st.vix = vinput.checked; redraw(); };
+      box.appendChild(el('span', 'sep'));
+      box.appendChild(vlabel);
+    }
+    if (extra) {
+      box.appendChild(el('span', 'sep'));
+      extra(group);
+    }
+    var buttons = box.querySelectorAll('button');
+    box.sync = function () {
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.classList.toggle('on', st[b._key] === b._val);
+      });
+    };
+    box.sync();
+    return box;
+  }
+
+  // ---------------------------------------------------------------- 卡片
+
+  // 卡片先只建 DOM，图表等第一次显示时再建（ensureChart）——隐藏的容器量不出尺寸
+  function referenceCard(s, parent) {
+    var st = { range: 12, ma: DATA.ma.slice(), period: 'day' };
+    var candles = s.style !== 'line';
+    var card = el('div', 'card');
+    parent.appendChild(card);
+    var title = '<div class="title"><span class="name">' + esc(s.name) + '</span><span class="tag">' + esc(s.group) + '</span>';
+    if (s.gauge && s.c.length) {
+      var z = zone(s.gauge, s.c[s.c.length - 1]);
+      title += '<span class="badge ' + z.cls + '">' + z.label + '</span>';
+    }
+    var redrawn = [];
+    var entry = { card: card, chart: null, redrawn: redrawn, chartDom: null, title: s.name,
+                  group: s.group || '其它', canEnlarge: false };
+    card.appendChild(el('div', 'head', title + '</div>'));
+    if (MANAGE) {                              // 服务模式：移除该指数（排序在分类头部的"排序"里）
+      var rm = el('button', 'mngbtn', '移除');
+      rm.onclick = function () { twoStep(rm, function () { api('index/remove', { id: s.id }).then(afterOk); }); };
+      card.querySelector('.head').appendChild(rm);
+    }
+    if (s.status !== 'ok') {
+      card.appendChild(el('div', 'banner warn', esc(s.message)));
+    } else if (s.source) {
+      card.appendChild(el('div', 'sub', esc(s.source) + (s.info && s.info.updated ? '，更新于 ' + esc(s.info.updated) + '（北京时间）' : '')));
+    }
+    if (s.valuation) { card.appendChild(valStrip(s.valuation)); }   // 估值数据和行情数据相互独立，占位卡片也显示
+    if (!s.dates.length) {
+      card.appendChild(el('div', 'placeholder', '暂无数据'));
+      return entry;
+    }
+    var digits = s.gauge ? GAUGES[s.gauge].digits : digitsOf(s.c);
+    var changes = s.info && s.info.changes;
+    card.appendChild(el('div', 'stats', changes
+      ? stat('最新读数', fmt(s.stats.last, digits)) + pointStat('较前一日', changes['前一日']) + pointStat('较一周', changes['一周'])
+        + pointStat('较一月', changes['一月']) + pointStat('较一年', changes['一年'])
+      : statsHtml(s.stats, s.gauge === 'fg' ? '最新读数' : '最新', digits, false)));
+
+    var ctrl = controls(st, redraw, null, !s.gauge);
+    card.appendChild(ctrl);
+    var dom = el('div', 'chart');
+    card.appendChild(dom);
+    var option = {
+      candles: candles, volume: candles, gauge: s.gauge || null, noVix: !!s.gauge,
+      name: candles ? 'K线' : s.name,
+      extra: s.gauge ? function (d, i) {
+        var label = (s.ratings && RATINGS[s.ratings[i]]) || zone(s.gauge, d.c[i]).label;
+        return '<div style="color:#94a3b8">当日分档：' + label + '</div>';
+      } : null
+    };
+    entry.chartDom = dom;
+    entry.build = function () { return priceOption(s, st, option); };
+    entry.canEnlarge = true;
+    var enlarge = el('button', 'enlarge', '放大');
+    enlarge.onclick = function () { openLarge(entry); };
+    card.querySelector('.head').appendChild(enlarge);
+    return entry;
+
+    function redraw() {
+      ctrl.sync();
+      redrawn.forEach(function (c) { c.setOption(c._build(), true); });
+    }
+  }
+
+  function ensureChart(entry) {
+    if (entry.chart) { return; }
+    entry.redrawn.push(mount(entry.chartDom, entry.build));
+    entry.chart = entry.redrawn[0];
+  }
+
+  // ---------------------------------------------------------------- 参考指标：按分类切换 + 放大查看
+
+  var entries = [];              // 全部参考指标卡片（含当前没显示出来的）
+  var cats = [];                 // 分类：{ name, el, entries, cur }，顺序就是页面上的先后
+  var dragCat = null;            // 正在拖动的分类
+  // 每个分类一块柔和底色 + 同色系边框，按配置顺序循环取色，拖动时容易分辨归属
+  var CAT_COLORS = [
+    ['#e9f2fd', '#bfdcf8'], ['#ecf9f0', '#bfe8cd'], ['#fdf3e3', '#f1ddae'], ['#f4eefe', '#dccdf8'],
+    ['#fdeeee', '#f6cdcb'], ['#e8f6f6', '#bfe5e5'], ['#f8f3ea', '#e6d9bf'], ['#f1f7e8', '#d3e6c2'],
+  ];
+
+  // 分类完全由配置里的 group 决定；一行两类，每类一次显示一张，用 ‹ › 切换；
+  // 拖动类名可以调整分类先后（记在浏览器本地）。
+  function referenceSection(list, mountTo) {
+    if (!list.length) {
+      mountTo.appendChild(el('div', 'card empty', '配置里没有参考指标。在 watchlist.json 的 indices 里添加。'));
+      return;
+    }
+    var groupOf = function (s) { return s.group || '其它'; };
+    var groups = [];
+    (DATA.groups || []).forEach(function (g) { if (groups.indexOf(g) < 0) { groups.push(g); } });
+    list.forEach(function (s) { var g = groupOf(s); if (groups.indexOf(g) < 0) { groups.push(g); } });
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('review.catOrder') || 'null'); } catch (e) { /* file:// 下可能被禁用 */ }
+    if (Array.isArray(saved)) {
+      var ordered = saved.filter(function (g) { return groups.indexOf(g) >= 0; });
+      groups.forEach(function (g) { if (ordered.indexOf(g) < 0) { ordered.push(g); } });
+      groups = ordered;
+    }
+    groups.forEach(function (g) { buildCat(g, list.filter(function (s) { return groupOf(s) === g; }), mountTo, list); });
+
+    if (MANAGE) {                                // 服务模式：新增分类
+      var addGroup = el('button', 'mngbtn', '＋ 分类');
+      addGroup.style.marginLeft = '10px';
+      addGroup.onclick = function () {
+        if (document.getElementById('addcat-row')) { return; }
+        var form = inlineForm(document.querySelector('.colmain h2'), '新分类名称', function (v, f) {
+          f.remove();
+          api('group/add', { name: v }).then(afterOk);
+        });
+        form.id = 'addcat-row';
+      };
+      document.querySelector('.colmain h2').appendChild(addGroup);
+    }
+
+    // 网址里带 #分类名/指标名，打开时会直接把这张图放大
+    var parts = wantedHash();
+    if (parts[1]) {
+      var target = navigable().filter(function (en) { return en.title === parts[1]; })[0];
+      if (target) { openLarge(target); }
+    }
+  }
+
+  function buildCat(g, items, mountTo, list) {
+    var cat = { name: g, items: items, entries: [], cur: 0 };
+    var section = el('div', 'cat');
+    var colors = CAT_COLORS[cats.length % CAT_COLORS.length];
+    section.style.background = colors[0];
+    section.style.borderColor = colors[1];
+    var inner = el('div', 'inner');              // 白卡：色板均匀包住它
+    section.appendChild(inner);
+    mountTo.appendChild(section);
+    cat.el = section;
+    cat.inner = inner;
+
+    var head = el('div', 'chead');
+    head.draggable = true;
+    head.title = '拖动可调整分类顺序';
+    var gname = el('span', 'gname');
+    gname.appendChild(el('span', 'cdot'));
+    gname.lastChild.style.background = colors[1];
+    gname.appendChild(document.createTextNode(g));
+    head.appendChild(gname);
+    head.appendChild(el('span', 'count', items.length + ' 个'));
+    head.appendChild(el('span', 'spacer'));
+    var prev = el('button', 'garrow', '‹'), next = el('button', 'garrow', '›');
+    var pos = el('span', 'pos');
+    head.appendChild(prev);
+    head.appendChild(pos);
+    head.appendChild(next);
+    if (MANAGE) {                            // 服务模式：往这个分类里加指数 / 排序 / 删除这个分类
+      var sortBtn = el('button', 'mngbtn', '排序');
+      sortBtn.onclick = function () { if (items.length > 1) { openSort(cat); } };
+      var addIdx = el('button', 'mngbtn', '＋指数');
+      addIdx.onclick = function () {
+        if (inner.querySelector('.mform')) { return; }
+        inlineForm(head, '指数名称或行情代码', function (kw, form) {
+          form.remove();
+          api('index/add', { keyword: kw, group: g }).then(function (r) {
+            if (!r.ok && r.candidates && r.candidates.length) {
+              var again = inlineForm(head, '多个匹配：' + r.candidates.map(function (c) { return c.quote_id; }).join(' / '), function (code, f2) {
+                f2.remove();
+                api('index/add', { keyword: code, group: g }).then(afterOk);
+              });
+              return;
+            }
+            afterOk(r);
+          });
+        });
+      };
+      var delCat = el('button', 'mngbtn', '删分类');
+      delCat.onclick = function () {
+        twoStep(delCat, function () {
+          api('group/delete', { name: g }).then(afterOk);
+        });
+      };
+      head.appendChild(sortBtn);
+      head.appendChild(addIdx);
+      head.appendChild(delCat);
+    }
+      inner.appendChild(head);                     // 类名和箭头放进白卡顶部
+
+      if (!items.length) {
+        inner.appendChild(el('div', 'hint',
+          '该分类还没有指数。点右上角「＋指数」添加，或 <code>python review.py add-index 指数名或代码 --group ' + esc(g) + '</code>'));
+      }
+
+    items.forEach(function (s) {
+      var entry = referenceCard(s, inner);
+      entry.order = list.indexOf(s);             // 放大视图里的"上一张/下一张"按配置里的先后走
+      entry.card.hidden = cat.entries.length > 0;   // 每类只显示一张
+      cat.entries.push(entry);
+      entries.push(entry);
+    });
+
+    function show() {
+      if (!cat.entries.length) {
+        pos.textContent = '0 / 0';
+        prev.disabled = next.disabled = true;
+        return;
+      }
+      cat.entries.forEach(function (en, i) { en.card.hidden = i !== cat.cur; });
+      pos.textContent = (cat.cur + 1) + ' / ' + cat.entries.length;
+      var en = cat.entries[cat.cur];
+      if (en.chartDom) {
+        ensureChart(en);                       // 第一次显示才建图；从隐藏到可见要校正一次尺寸
+        requestAnimationFrame(function () { if (en.chart) { en.chart.resize(); } });
+      }
+    }
+    prev.onclick = function () { cat.cur = (cat.cur - 1 + cat.entries.length) % cat.entries.length; show(); };
+    next.onclick = function () { cat.cur = (cat.cur + 1) % cat.entries.length; show(); };
+    show();
+
+    head.addEventListener('dragstart', function (e) {
+      dragCat = cat;
+      section.classList.add('dragging');
+      try { e.dataTransfer.setData('text/plain', g); e.dataTransfer.effectAllowed = 'move'; } catch (err) { /* 忽略 */ }
+    });
+    head.addEventListener('dragend', function () {
+      dragCat = null;
+      section.classList.remove('dragging');
+      Array.prototype.forEach.call(mountTo.children, function (c) { c.classList.remove('drop-hint'); });
+    });
+    section.addEventListener('dragover', function (e) {
+      if (dragCat && dragCat !== cat) { e.preventDefault(); section.classList.add('drop-hint'); }
+    });
+    section.addEventListener('dragleave', function () { section.classList.remove('drop-hint'); });
+    section.addEventListener('drop', function (e) {
+      e.preventDefault();
+      section.classList.remove('drop-hint');
+      if (!dragCat || dragCat === cat) { return; }
+      cats.splice(cats.indexOf(dragCat), 1);
+      cats.splice(cats.indexOf(cat), 0, dragCat);        // 放到目标分类前面
+      cats.forEach(function (c) { mountTo.appendChild(c.el); });
+      try { localStorage.setItem('review.catOrder', JSON.stringify(cats.map(function (c) { return c.name; }))); } catch (err) { /* 忽略 */ }
+    });
+    cats.push(cat);
+  }
+
+  function wantedHash() {
+    var text = String(location.hash.slice(1));
+    try { text = decodeURIComponent(text); } catch (e) { /* 本来就是明文 */ }
+    return text.split('/');
+  }
+
+  // 放大查看：卡片浮到一个居中的窗口里，背景模糊；关掉后放回原分类的原位置。
+  // 图表实例不动，缩放区间、均线开关、VIX 叠加这些状态都保留。
+  var overlay = null, opened = null;
+
+  function navigable() {
+    return entries.filter(function (en) { return en.canEnlarge; }).sort(function (a, b) { return a.order - b.order; });
+  }
+
+  function openLarge(entry) {
+    if (sortCat) { return; }                 // 排序浮窗开着时不响应放大
+    if (!overlay) {
+      overlay = el('div', 'overlay');
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) { closeLarge(); } });
+      document.body.appendChild(overlay);
+    }
+    if (opened) { closeLarge(); }
+    opened = entry;
+    entry.card.hidden = false;                 // 深链/浮窗里"下一张"打开的可能是没显示过的卡片
+    var win = el('div', 'floatwin');
+    win.appendChild(floatBar(entry));
+    entry.card.classList.add('large');
+    win.appendChild(entry.card);
+    overlay.innerHTML = '';
+    overlay.appendChild(win);
+    overlay.hidden = false;
+    document.body.classList.add('noscroll');
+    ensureChart(entry);                        // 窗口已可见，这时建图能量到正确尺寸
+    setHash(entry.group + '/' + entry.title);
+    requestAnimationFrame(function () { if (entry.chart) { entry.chart.resize(); } });
+  }
+
+  function closeLarge() {
+    var entry = opened;
+    opened = null;
+    entry.card.classList.remove('large');
+    var cat = cats.filter(function (c) { return c.entries.indexOf(entry) >= 0; })[0];
+    cat.cur = Math.max(0, cat.entries.indexOf(entry));   // 关掉后这个分类停在看过的这张
+    cat.entries.forEach(function (en, i) {
+      en.card.hidden = i !== cat.cur;
+      cat.inner.appendChild(en.card);                    // 按原顺序放回白卡
+    });
+    overlay.hidden = true;
+    overlay.innerHTML = '';
+    document.body.classList.remove('noscroll');
+    setHash('');
+    requestAnimationFrame(function () { if (entry.chart) { entry.chart.resize(); } });
+  }
+
+  function step(delta) {
+    var list = navigable(), i = list.indexOf(opened);
+    openLarge(list[(i + delta + list.length) % list.length]);
+  }
+
+  function floatBar(entry) {
+    var list = navigable(), i = list.indexOf(entry);
+    var bar = el('div', 'floatbar');
+    var prev = el('button', null, '← 上一张'), next = el('button', null, '下一张 →'), close = el('button', null, '关闭（Esc）');
+    prev.onclick = function () { step(-1); };
+    next.onclick = function () { step(1); };
+    close.onclick = closeLarge;
+    bar.appendChild(prev);
+    bar.appendChild(next);
+    bar.appendChild(el('span', 'where', (i + 1) + ' / ' + list.length));
+    bar.appendChild(el('span', 'spacer'));
+    bar.appendChild(close);
+    return bar;
+  }
+
+  // ---------------------------------------------------------------- 分类内排序浮窗：拖动 ≡ 调整顺序，即时保存
+
+  var sortCat = null;
+
+  function closeSort() {
+    sortCat = null;
+    overlay.hidden = true;
+    overlay.innerHTML = '';
+    document.body.classList.remove('noscroll');
+    location.reload();                       // 主页面按新顺序重建
+  }
+
+  function openSort(cat) {
+    if (opened) { closeLarge(); }
+    if (!overlay) {
+      overlay = el('div', 'overlay');
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) { closeSort(); } });
+      document.body.appendChild(overlay);
+    }
+    sortCat = cat;
+    var win = el('div', 'floatwin sortwin');
+    var bar = el('div', 'floatbar');
+    var tip = el('span', null, '<b>排序</b> — ' + esc(cat.name) + '　<span style="color:#9ca3af;font-weight:400">拖动 ≡ 调整顺序，松手即保存</span>');
+    bar.appendChild(tip);
+    bar.appendChild(el('span', 'spacer'));
+    var close = el('button', null, '关闭');
+    close.onclick = closeSort;
+    bar.appendChild(close);
+    win.appendChild(bar);
+    var listEl = el('div', 'sortlist');
+    win.appendChild(listEl);
+    overlay.innerHTML = '';
+    overlay.appendChild(win);
+    overlay.hidden = false;
+    document.body.classList.add('noscroll');
+
+    var dragId = null;
+    var renderRows = function () {
+      listEl.innerHTML = '';
+      cat.items.forEach(function (item, i) {
+        var row = el('div', 'sortrow');
+        row.draggable = true;
+        row.appendChild(el('span', 'sidx', (i + 1) + '.'));
+        row.appendChild(el('span', 'sname', esc(item.name)));
+        row.appendChild(el('span', 'sid', esc(item.id)));
+        row.appendChild(el('span', 'shandle', '≡'));
+        row.addEventListener('dragstart', function (e) {
+          dragId = item.id;
+          row.classList.add('dragging');
+          try { e.dataTransfer.setData('text/plain', item.id); e.dataTransfer.effectAllowed = 'move'; } catch (err) { /* 忽略 */ }
+        });
+        row.addEventListener('dragend', function () {
+          dragId = null;
+          row.classList.remove('dragging');
+          Array.prototype.forEach.call(listEl.children, function (c) { c.classList.remove('drop-hint'); });
+        });
+        row.addEventListener('dragover', function (e) {
+          if (dragId && dragId !== item.id) { e.preventDefault(); row.classList.add('drop-hint'); }
+        });
+        row.addEventListener('dragleave', function () { row.classList.remove('drop-hint'); });
+        row.addEventListener('drop', function (e) {
+          e.preventDefault();
+          row.classList.remove('drop-hint');
+          if (!dragId || dragId === item.id) { return; }
+          var arr = cat.items.map(function (s) { return s.id; });
+          var from = arr.indexOf(dragId);
+          arr.splice(from, 1);
+          arr.splice(arr.indexOf(item.id), 0, dragId);
+          var byId = {};
+          cat.items.forEach(function (s) { byId[s.id] = s; });
+          cat.items = arr.map(function (id) { return byId[id]; });
+          renderRows();
+          api('index/reorder', { group: cat.name, ids: arr }).then(function (r) { if (!r.ok) { window.alert(r.message); } });
+        });
+        listEl.appendChild(row);
+      });
+    };
+    renderRows();
+  }
+
+  function setHash(text) {
+    try { location.replace('#' + encodeURIComponent(text)); } catch (e) { /* 个别环境不允许改地址，不影响使用 */ }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (sortCat) { if (e.key === 'Escape') { closeSort(); } return; }
+    if (!opened) { return; }
+    if (e.key === 'Escape') { closeLarge(); }
+    else if (e.key === 'ArrowLeft') { step(-1); }
+    else if (e.key === 'ArrowRight') { step(1); }
+  });
+
+  function fundCard(f, parent) {
+    var st = { range: 12, ma: DATA.ma.slice(), period: 'day', nav: 'adj', shape: 'line' };
+    var group = 'fund-' + f.code;
+    var card = el('div', 'card');
+    parent.appendChild(card);
+    card.appendChild(el('div', 'head', '<div class="title"><span class="name">' + esc(f.name) + '</span><span class="tag">'
+      + esc(f.code) + '</span>' + (f.type ? '<span class="tag">' + esc(f.type) + '</span>' : '') + '</div>'));
+    if (f.status !== 'ok') { card.appendChild(el('div', 'banner warn', esc(f.message))); }
+    card.appendChild(el('div', null, statsHtml(f.stats, '净值', 4, true)));
+
+    var redrawn = [];
+    var ctrl = controls(st, redraw, function (group) {
+      group(['line', 'candle'], 'shape', function (v) { return v === 'line' ? '走势' : 'K线'; });
+      group(['adj', 'unit'], 'nav', function (v) { return v === 'adj' ? '复权净值' : '单位净值'; });
+    }, true);
+    card.appendChild(ctrl);
+    var pair = el('div', 'pair');
+    card.appendChild(pair);
+
+    // 净值只有收盘值：开 = 前一日，高 / 低取两者中的大 / 小，所以"K 线"只表达当天是涨是跌
+    function navSeries() {
+      var c = st.nav === 'adj' ? f.adj : f.nav;
+      return {
+        dates: f.dates,
+        o: c.map(function (_, i) { return i ? c[i - 1] : c[i]; }),
+        h: c.map(function (x, i) { return Math.max(x, i ? c[i - 1] : x); }),
+        l: c.map(function (x, i) { return Math.min(x, i ? c[i - 1] : x); }),
+        c: c,
+        v: null
+      };
+    }
+    var navOption = {
+      candles: false, volume: false, color: ACCENT,
+      extra: function (d, i) {
+        var html = '';
+        var other = st.nav === 'adj' ? f.nav[i] : f.adj[i];
+        if (isNum(other)) {
+          html += '<div style="color:#94a3b8">' + (st.nav === 'adj' ? '单位净值' : '复权净值') + '&ensp;' + fmt(other, 4) + '</div>';
+        }
+        if (isNum(f.pct[i])) { html += '<div>日涨跌&ensp;' + pctTxt(f.pct[i]) + '</div>'; }
+        if (f.notes[d.dates[i]]) { html += '<div style="color:#94a3b8">' + esc(f.notes[d.dates[i]]) + '</div>'; }
+        return html;
+      }
+    };
+    var navDom = el('div', 'chart');
+    pair.appendChild(navDom);
+    redrawn.push(mount(navDom, function () {
+      navOption.candles = st.shape === 'candle';
+      navOption.name = st.nav === 'adj' ? '复权净值' : '单位净值';
+      return priceOption(navSeries(), st, navOption);
+    }, group));
+
+    var index = f.index;
+    if (index && index.dates && index.dates.length) {
+      var wrap = el('div');
+      wrap.appendChild(el('div', 'sub', '参考指数：' + esc(index.name) + (index.how ? '（' + esc(index.how) + '）' : '')
+        + (index.status !== 'ok' ? '　<span style="color:#9a3412">' + esc(index.message) + '</span>' : '')));
+      if (index.valuation) { wrap.appendChild(valStrip(index.valuation)); }
+      var indexDom = el('div', 'chart');
+      wrap.appendChild(indexDom);
+      pair.appendChild(wrap);
+      var indexOption = { candles: true, volume: true, name: 'K线' };
+      redrawn.push(mount(indexDom, function () { return priceOption(index, st, indexOption); }, group));
+      echarts.connect(group);         // 两张图的缩放区间联动
+    } else {
+      pair.appendChild(el('div', 'hint', index && index.status === 'error'
+        ? '参考指数没有取到：' + esc(index.message)
+        : '这只基金没有对应的参考指数（主动管理型基金常见）。想看某个方向的 K 线，可以手动指定：<br>'
+          + '<code>python review.py set-index ' + esc(f.code) + ' 中证医药</code>　指数名也可以换成行情代码。'));
+    }
+    return card;
+
+    function redraw() {
+      ctrl.sync();
+      redrawn.forEach(function (c) { c.setOption(c._build(), true); });
+    }
+  }
+
+  function renderAsOf() {
+    var latest = {}, parts = [];
+    function note(key, date) { if (date && (!latest[key] || date > latest[key])) { latest[key] = date; } }
+    DATA.indices.forEach(function (s) { if (s.dates.length) { note(s.group || '其它', s.dates[s.dates.length - 1]); } });
+    DATA.funds.forEach(function (f) { if (f.dates.length) { note('基金净值', f.dates[f.dates.length - 1]); } });
+    Object.keys(latest).forEach(function (key) { parts.push(key + ' 截至 ' + latest[key]); });
+    document.getElementById('asof').textContent = parts.join('　');
+  }
+
+  // ---------------------------------------------------------------- 估值分位条
+
+  // 分位四档：≤20 低估（绿）、20-50 合理偏低（浅绿）、50-80 合理偏高（黄）、≥80 高估（红）
+  var VAL_ZONES = [[20, '低估', '#2e8f5d'], [50, '合理偏低', '#5f9d5f'], [80, '合理偏高', '#c9962a'], [999, '高估', '#c0453f']];
+
+  function valStrip(v) {
+    var strip = el('div', 'vstrip');
+    strip.appendChild(el('span', 'vtag', esc(v.label)));
+    strip.appendChild(el('span', 'vval', fmt(v.value, 2) + esc(v.unit)));
+    if (!isNum(v.pct)) {                       // 股息率分位还在本地累积
+      strip.appendChild(el('div', 'vbar vbar-wait'));
+      var wait = el('span', 'vpct dim', '分位累积中');
+      strip.appendChild(wait);
+      return strip;
+    }
+    var bar = el('div', 'vbar');
+    var pin = el('div', 'vpin');
+    pin.style.left = Math.min(Math.max(v.pct, 1), 99) + '%';
+    bar.appendChild(pin);
+    strip.appendChild(bar);
+    var zone = VAL_ZONES[VAL_ZONES.length - 1];
+    for (var i = 0; i < VAL_ZONES.length; i++) {
+      if (v.pct < VAL_ZONES[i][0]) { zone = VAL_ZONES[i]; break; }
+    }
+    var pctNode = el('span', 'vpct', v.pct.toFixed(1) + '% · ' + zone[1]);
+    pctNode.style.color = zone[2];
+    strip.appendChild(pctNode);
+    return strip;
+  }
+
+  // ---------------------------------------------------------------- 右侧信号栏
+
+  function loc(v) { return isNum(v) ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'; }
+
+  function sideBlock(title) {
+    var block = el('div', 'sblock');
+    block.appendChild(el('div', 'stitle', esc(title)));
+    return block;
+  }
+
+  // 三段过渡条（红→绿），指针标记当前值
+  function vixBlock(v) {
+    var block = sideBlock('VIX 恐慌指数');
+    var lo = 10, hi = 40;
+    // 分界：<14 沸腾（市场过热、止盈提示），14~30 正常，>30 恐慌（风险已大量释放、潜在机会）
+    // 反向读法：高 VIX（恐慌）→ 绿端；低 VIX（沸腾）→ 红端
+    var pct = Math.min(Math.max((v.value - lo) / (hi - lo), 0), 1) * 100;
+    var bar = el('div', 'gbar');
+    [['沸腾', 6.7], ['正常', 40], ['恐慌', 83.3]].forEach(function (t) {
+      var lbl = el('span', 'glbl', t[0]);
+      lbl.style.left = t[1] + '%';
+      bar.appendChild(lbl);
+    });
+    var mark = el('div', 'gmark', '<span class="gval">' + v.value.toFixed(1) + '</span><span class="gtri"></span>');
+    mark.style.left = pct + '%';
+    bar.appendChild(mark);
+    block.appendChild(bar);
+
+    if (isNum(v.pct_rank)) {                     // 第二个标记：当前值在近一年里的分位
+      var row = el('div', 'ghistrow');
+      var hist = el('div', 'ghist', '<span class="gtri-up"></span><span class="gtag">近一年 ' + v.pct_rank + '% 分位</span>');
+      hist.style.left = Math.min(Math.max(v.pct_rank, 4), 82) + '%';
+      row.appendChild(hist);
+      block.appendChild(row);
+    }
+    block.appendChild(el('div', 'snote', '期权市场对未来30天波动的定价。恐慌=风险已大量释放、潜在风险变小；沸腾=市场过热、风险累积（<14 沸腾 / >30 恐慌；截至 '
+      + esc(v.date) + '；近一年区间 ' + esc(v.hist_min) + '~' + esc(v.hist_max) + '）'));
+    return block;
+  }
+
+  function trendBlock(title, question, ok, note) {
+    var block = sideBlock(title);
+    var row = el('div', 'srow');
+    row.appendChild(el('span', null, esc(question) + '：'));
+    row.appendChild(el('span', 'pill ' + (ok ? 'yes' : 'no'), ok ? '是' : '否'));
+    block.appendChild(row);
+    block.appendChild(el('div', 'snote', note));
+    return block;
+  }
+
+  function buildSide() {
+    var s = DATA.signals || {};
+    var side = document.getElementById('side');
+    if (!s.vix && !s.ndx100 && !s.usd) { side.style.display = 'none'; return; }
+
+    if (s.vix) { side.appendChild(vixBlock(s.vix)); }
+
+    if (s.ndx100) {
+      side.appendChild(trendBlock('纳指趋势', '纳指100收在200日均线上方', s.ndx100.above,
+        '收在200日均线上方，说明中期仍是多头趋势。现价 ' + loc(s.ndx100.close) + '，200日线 ' + loc(s.ndx100.ma200)
+        + '（截至 ' + esc(s.ndx100.date) + '）'));
+    }
+
+    if (s.usd) {
+      var below = !s.usd.above;
+      side.appendChild(trendBlock('美元趋势', '美元指数收在200日均线下方', below,
+        '美元走强意味着全球资金收紧、避险升温，弱美元反之；数值以美股 ETF UUP 跟踪。现价 ' + loc(s.usd.close)
+        + '，200日线 ' + loc(s.usd.ma200) + '（截至 ' + esc(s.usd.date) + '）'));
+    }
+  }
+
+  if (typeof echarts === 'undefined') {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div style="padding:12px 24px;background:#fde2e4;color:#b91c1c;font:14px sans-serif">图表库加载失败：请确认 dashboard.html 旁边的 static/echarts.min.js 存在。</div>');
+    return;
+  }
+
+  renderAsOf();
+  referenceSection(DATA.indices, document.getElementById('indices'));
+  var funds = document.getElementById('funds');
+  if (!DATA.funds.length) {
+    funds.appendChild(el('div', 'card empty', '自选里还没有基金。添加：<code>python review.py add &lt;基金代码&gt;</code>，也可以直接给基金名称。'));
+  }
+  DATA.funds.forEach(function (f) { fundCard(f, funds); });
+  buildSide();
+
+  if (MANAGE) {                                // 服务模式：一键在线更新全部数据
+    var sideHead = document.querySelector('.ssidehead');
+    if (sideHead) {
+      var upBtn = el('button', 'mngbtn', '⟳ 更新数据');
+      upBtn.onclick = function () {
+        upBtn.disabled = true;
+        upBtn.textContent = '更新中…（约 20 秒）';
+        api('update', { full: false }).then(function () { location.reload(); });
+      };
+      sideHead.appendChild(upBtn);
+    }
+  }
+
+  // 保险：等布局稳定后把每张图的尺寸校正一遍
+  requestAnimationFrame(function () { charts.forEach(function (c) { c.resize(); }); });
+  window.addEventListener('resize', function () { charts.forEach(function (c) { c.resize(); }); });
+})();
+</script>
+</body>
+</html>

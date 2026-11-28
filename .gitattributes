@@ -1,0 +1,3 @@
+* text=auto
+review.cmd text eol=crlf
+*.png binary
