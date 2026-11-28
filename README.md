@@ -1,4 +1,4 @@
-# 基金每日复盘看板
+# FundVane · 基金每日复盘看板
 
 > 本地可交互看板：场外基金净值、参考指数 K 线、VIX / 恐惧贪婪 / 指数估值分位、200 日线趋势信号。
 > A local dashboard for reviewing your fund watchlist, with VIX / fear & greed gauges, index valuation percentiles and 200-DMA trend signals.
@@ -22,8 +22,8 @@ review.cmd list                  查看自选
 环境已经装好（项目自带的 `.venv`）。换电脑或克隆本仓库后，从零开始：
 
 ```
-git clone https://github.com/<你>/<仓库>.git
-cd <仓库>
+git clone https://github.com/AmazarAsh/fund-vane.git
+cd fund-vane
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt   # macOS/Linux: .venv/bin/pip
 copy watchlist.example.json watchlist.json      # macOS/Linux: cp
@@ -157,7 +157,7 @@ review.cmd serve
 
 ## 许可证
 
-[MIT](LICENSE)。LICENSE 里的版权人目前是占位符 `<your-name>`，发布前替换成你的 GitHub 用户名即可；想换其它许可证直接改这个文件。
+[MIT](LICENSE)（版权人 AmazarAsh）。想换其它许可证直接改 LICENSE 文件即可。
 
 ## 目录结构
 
