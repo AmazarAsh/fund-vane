@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -32,6 +33,31 @@ def _dj():
 def _rebuild() -> None:
     """用本地缓存 + 最新蛋卷估值重建看板页面。"""
     render.write(app.offline_payload(config.load(), _dj()))
+
+
+# 同一时间只允许一次在线更新（后台自动更新和页面⟳共用这把锁）
+UPDATE_LOCK = threading.Lock()
+
+
+def _background_update() -> None:
+    """启动后自动在后台刷新一次全部数据（基金/指数/博主动态），完成即重建看板。"""
+    if not UPDATE_LOCK.acquire(blocking=False):
+        return
+    try:
+        print("正在后台刷新数据（基金/指数/博主动态），完成后页面会自动更新…")
+        app.cmd_update(full=False, offline=False, open_browser=False)
+        print("后台数据刷新完成")
+    except Exception as e:                       # 后台更新失败不影响看板使用
+        print(f"后台数据刷新失败：{e}")
+    finally:
+        UPDATE_LOCK.release()
+
+
+def _dashboard_mtime() -> float:
+    try:
+        return (store.ROOT / "dashboard.html").stat().st_mtime
+    except OSError:
+        return 0.0
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -61,6 +87,9 @@ class _Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/data":
             return self._send(200, app.offline_payload(config.load(), _dj()))
+        if path == "/api/version":
+            # 页面每隔一会儿对一次看板文件的修改时间，变了就自动刷新自己
+            return self._send(200, {"version": _dashboard_mtime()})
         target = self._static(path)
         if target:
             ctype = CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
@@ -101,7 +130,12 @@ class _Handler(BaseHTTPRequestHandler):
             elif path == "/api/fund/remove":
                 ok, msg = app.fund_remove(cfg, str(body.get("code") or body.get("keyword") or ""))
             elif path == "/api/update":
-                app.cmd_update(full=bool(body.get("full")), offline=False, open_browser=False)
+                if not UPDATE_LOCK.acquire(blocking=False):
+                    return self._send(200, {"ok": False, "message": "已有一次更新在进行中（可能是启动时的自动刷新），等它完成后页面会自动更新"})
+                try:
+                    app.cmd_update(full=bool(body.get("full")), offline=False, open_browser=False)
+                finally:
+                    UPDATE_LOCK.release()
                 return self._send(200, {"ok": True, "message": "已更新并重新生成看板"})
             else:
                 return self._send(404, {"ok": False, "message": "not found"})
@@ -122,10 +156,11 @@ def serve(port: int | None = None) -> int:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
         httpd = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
-    _rebuild()                               # 启动时先用缓存重建一次页面
+    _rebuild()                               # 启动时先用缓存重建一次页面，秒开
     url = f"http://127.0.0.1:{port}/dashboard.html"
     print(f"服务已启动：{url}（Ctrl+C 停止）")
     print("页面上的分类/指数增删、排序按钮会直接修改 watchlist.json 并重新生成看板")
+    threading.Thread(target=_background_update, daemon=True).start()   # 后台自动刷新一次数据
     webbrowser.open(url)
     try:
         httpd.serve_forever()

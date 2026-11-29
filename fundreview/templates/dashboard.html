@@ -1601,6 +1601,16 @@ body.noscroll{overflow:hidden}
   // 保险：等布局稳定后把每张图的尺寸校正一遍
   requestAnimationFrame(function () { charts.forEach(function (c) { c.resize(); }); });
   window.addEventListener('resize', function () { charts.forEach(function (c) { c.resize(); }); });
+
+  // 数据可能在后台悄悄更新（serve 启动自动刷新/手动⟳），每 45 秒对一次版本，变了就刷新自己
+  var lastVer = null;
+  setInterval(function () {
+    if (document.hidden || document.querySelector('.mform')) { return; }   // 隐藏页或正在输管理表单时不打断
+    fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
+      if (lastVer === null) { lastVer = v.version; return; }
+      if (v.version !== lastVer) { location.reload(); }
+    }).catch(function () { /* file:// 打开时没有服务，忽略 */ });
+  }, 45000);
 })();
 </script>
 </body>
