@@ -44,6 +44,7 @@ def load() -> dict:
         "ma": cfg.get("ma") or DEFAULT["ma"],
         "funds": cfg.get("funds") or [],
         "indices": cfg.get("indices") or [dict(i) for i in DEFAULT["indices"]],
+        "feed": cfg.get("feed") or {},      # 博主动态：MediaCrawler 拉取配置（见 fundreview/feed.py）
     }
 
 

@@ -9,7 +9,7 @@ import unicodedata
 import webbrowser
 from dataclasses import dataclass
 
-from . import config, indicators, render, resolve, store
+from . import config, feed, indicators, render, resolve, store
 from .http import FetchError
 from .model import Bar, relink
 from .sources import cnn, danjuan, eastmoney, fund, vix
@@ -317,6 +317,8 @@ def cmd_update(*, full: bool = False, offline: bool = False, open_browser: bool 
                     for item in cfg["indices"] if item["id"] in results],
         "funds": funds,
         "signals": _signals_payload(results.get("VIX"), ndx_result, usd_result),
+        "feed_enabled": feed.is_enabled(cfg),
+        "feed": _feed_payload(cfg, offline),
     }
     output = render.write(payload)
     _print_update_report(payload, offline)
@@ -440,7 +442,33 @@ def offline_payload(cfg: dict, dj) -> dict:
         "indices": [_index_payload(item, results[item["id"]], dj) for item in cfg["indices"]],
         "funds": funds,
         "signals": _signals_payload(results.get("VIX"), _cached("100.NDX100"), _cached("107.UUP")),
+        "feed_enabled": feed.is_enabled(cfg),
+        "feed": feed.load(cfg) if feed.is_enabled(cfg) else None,
     }
+
+
+def _feed_payload(cfg: dict, offline: bool) -> dict | None:
+    """博主动态：在线时现场拉取（写 data/feed.json），离线时用上次缓存。失败不挡看板。"""
+    if not feed.is_enabled(cfg):
+        return None
+    if not offline:
+        ok, msg = feed.refresh(cfg)
+        if not ok:
+            print(f"博主动态拉取失败：{msg}（看板仍会显示上次拉到的内容）")
+    return feed.load(cfg)
+
+
+def cmd_feed() -> int:
+    """单独刷新博主动态并重建看板（基金/指数数据用本地缓存，不重新请求行情）。"""
+    cfg = config.load()
+    if not feed.is_enabled(cfg):
+        print("watchlist.json 还没有配置博主动态：加一段 feed（enabled + xhs_creators/bili_creators）")
+        return 1
+    ok, msg = feed.refresh(cfg)
+    print(msg or "博主动态已刷新")
+    output = render.write(offline_payload(cfg, None))
+    print(f"看板已生成：{output}")
+    return 0 if ok else 1
 
 
 def cmd_serve(port: int | None = None) -> int:

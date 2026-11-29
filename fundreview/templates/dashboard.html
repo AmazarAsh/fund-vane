@@ -32,6 +32,33 @@ header .asof{font-size:12px;color:var(--muted)}
 .mform input{font:inherit;font-size:12px;flex:1;min-width:120px;border:1px solid var(--border);border-radius:5px;padding:3px 8px}
 .ssidehead{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:2px}
 .ssidehead .mngbtn{margin-left:auto}
+/* —— sheet 切换与博主动态 —— */
+.sheettabs{display:flex;gap:8px;margin-bottom:14px}
+.sheetbtn{padding:5px 16px;border:1px solid var(--border);background:var(--card);border-radius:999px;font-size:13px;color:var(--muted);cursor:pointer}
+.sheetbtn:hover{border-color:var(--accent);color:var(--accent)}
+.sheetbtn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.feedcount{margin-left:4px;font-size:11px}
+.feedplat{margin-bottom:14px}
+.feedplathead{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.feedplatname{font-size:14px;font-weight:600}
+.feedwhen{font-size:12px;color:var(--muted)}
+.feederr{margin:6px 0;padding:7px 12px;background:#fdf6ec;border:1px solid #ecd9b0;border-radius:8px;font-size:12px;color:#8a6d1d;word-break:break-all}
+.feedcreator{margin-bottom:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.feedcreatorhead{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.feedcreatorhead a{font-size:14px;font-weight:600;color:var(--text);text-decoration:none}
+.feedcreatorhead a:hover{color:var(--accent)}
+.feedbadge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.feedempty{font-size:12px;color:var(--muted)}
+.feeditem{display:flex;gap:12px;padding:10px 2px;border-top:1px solid var(--border);align-items:flex-start}
+.feedcreator .feeditem:first-of-type{border-top:none}
+.feedcover{width:74px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0;margin-top:2px}
+.feeditembody{min-width:0}
+.feedtitle{display:block;color:var(--text);text-decoration:none;font-weight:500;line-height:1.4}
+.feedtitle:hover{color:var(--accent)}
+.feedmeta{font-size:12px;color:var(--muted);margin-top:2px}
+.feedsum{font-size:12px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feedhint{padding:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.8;max-width:640px}
+.feedhint code{background:var(--bg);border-radius:4px;padding:1px 5px}
 .sblock{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .stitle{font-size:13px;font-weight:600;margin:0 0 12px}
 .gbar{position:relative;height:18px;margin-top:20px;border-radius:8px;background:linear-gradient(90deg,#c94f4f,#e0a63e 50%,#57a56b)}
@@ -138,10 +165,17 @@ body.noscroll{overflow:hidden}
 </header>
 <main class="layout">
   <div class="colmain">
-    <h2>参考指标</h2>
-    <div class="cats" id="indices"></div>
-    <h2>我的基金</h2>
-    <div class="funds" id="funds"></div>
+    <nav class="sheettabs">
+      <button type="button" class="sheetbtn" data-sheet="market">市场复盘</button>
+      <button type="button" class="sheetbtn" data-sheet="feed">博主动态<span class="feedcount" id="feedcount"></span></button>
+    </nav>
+    <div id="sheet-market">
+      <h2>参考指标</h2>
+      <div class="cats" id="indices"></div>
+      <h2>我的基金</h2>
+      <div class="funds" id="funds"></div>
+    </div>
+    <div id="sheet-feed" hidden></div>
   </div>
   <aside class="side" id="side"><div class="ssidehead">市场信号</div></aside>
 </main>
@@ -1325,7 +1359,7 @@ body.noscroll{overflow:hidden}
     var upBtn = el('button', 'mngbtn', '⟳ 更新数据');
     upBtn.onclick = function () {
       upBtn.disabled = true;
-      upBtn.textContent = '更新中…（约 20 秒）';
+      upBtn.textContent = DATA.feed_enabled ? '更新中…（含博主动态，可能要几分钟）' : '更新中…（约 20 秒）';
       api('update', { full: false }).then(function (r) {
         if (r && r.ok) { location.reload(); return; }
         upBtn.disabled = false;
@@ -1338,6 +1372,123 @@ body.noscroll{overflow:hidden}
     };
     sideHead.appendChild(upBtn);
   }
+
+  // —— sheet 切换：市场复盘 / 博主动态（数据由 MediaCrawler 拉取，见 review.py feed）——
+  function relTime(sec) {
+    if (!sec) { return ''; }
+    var diff = Date.now() / 1000 - sec;
+    if (diff < 90) { return '刚刚'; }
+    if (diff < 3600) { return Math.floor(diff / 60) + ' 分钟前'; }
+    if (diff < 86400) { return Math.floor(diff / 3600) + ' 小时前'; }
+    var d = new Date(sec * 1000);
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    if (diff < 172800) { return '昨天 ' + hm; }
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
+
+  function feedSection(pl, data) {
+    // 爬取来的标题/摘要/错误信息都是外部内容，一律 textContent，不过 innerHTML
+    var wrap = el('div', 'feedplat');
+    var head = el('div', 'feedplathead');
+    head.appendChild(el('span', 'feedplatname', pl === 'xhs' ? '小红书' : 'B站'));
+    if (data.fetched_at) { head.appendChild(el('span', 'feedwhen', '拉取于 ' + esc(data.fetched_at))); }
+    wrap.appendChild(head);
+    (data.errors || []).forEach(function (er) {
+      var div = el('div', 'feederr');
+      div.textContent = '拉取失败 ' + (er.creator || '') + '：' + (er.message || '');
+      if (pl === 'xhs') {
+        div.appendChild(document.createElement('span')).textContent =
+          '（小红书主页链接里的 token 有时效，重新复制博主主页地址更新 watchlist.json 后再拉一次）';
+      }
+      wrap.appendChild(div);
+    });
+    (data.creators || []).forEach(function (c) {
+      var sec = el('div', 'feedcreator');
+      var ch = el('div', 'feedcreatorhead');
+      var a = document.createElement('a');
+      a.href = c.home_url || '#';
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+      a.textContent = c.name || c.creator_id;
+      ch.appendChild(a);
+      ch.appendChild(el('span', 'feedbadge', pl === 'xhs' ? '小红书' : 'B站'));
+      if (!(c.items || []).length) { ch.appendChild(el('span', 'feedempty', '近两天没有新动态')); }
+      sec.appendChild(ch);
+      (c.items || []).forEach(function (it) {
+        var row = el('div', 'feeditem');
+        if (it.cover) {
+          var img = document.createElement('img');
+          img.className = 'feedcover';
+          img.loading = 'lazy';
+          img.src = it.cover;
+          img.alt = '';
+          img.onerror = function () { img.remove(); };
+          row.appendChild(img);
+        }
+        var body = el('div', 'feeditembody');
+        var ta = document.createElement('a');
+        ta.className = 'feedtitle';
+        ta.href = it.url || '#';
+        ta.target = '_blank';
+        ta.rel = 'noreferrer';
+        ta.textContent = it.title || it.summary || '(无标题)';
+        body.appendChild(ta);
+        body.appendChild(el('div', 'feedmeta', relTime(it.time)));
+        if (it.summary && it.summary !== it.title) { body.appendChild(el('div', 'feedsum', it.summary)); }
+        row.appendChild(body);
+        sec.appendChild(row);
+      });
+      wrap.appendChild(sec);
+    });
+    return wrap;
+  }
+
+  function renderFeed() {
+    var box = document.getElementById('sheet-feed');
+    box.textContent = '';
+    var total = 0;
+    if (DATA.feed) {
+      ['xhs', 'bili'].forEach(function (pl) {
+        ((DATA.feed[pl] || {}).creators || []).forEach(function (c) { total += (c.items || []).length; });
+      });
+    }
+    document.getElementById('feedcount').textContent = total ? ' ' + total : '';
+    if (!DATA.feed_enabled) {
+      box.appendChild(el('div', 'feedhint',
+        '博主动态未启用：在 watchlist.json 里加一段 <code>"feed"</code>（enabled: true，xhs_creators / bili_creators 填博主主页链接），然后运行 <code>review.py feed</code> 或点⟳更新数据。'));
+      return;
+    }
+    if (!DATA.feed) {
+      box.appendChild(el('div', 'feedhint',
+        '还没有拉到博主动态。点右上角⟳更新数据，或运行 <code>review.py feed</code>。首次拉取要在弹出的浏览器里扫码登录（小红书 / B站各一次），之后登录态会记住。'));
+      return;
+    }
+    var any = false;
+    ['xhs', 'bili'].forEach(function (pl) {
+      if (DATA.feed[pl]) { any = true; box.appendChild(feedSection(pl, DATA.feed[pl])); }
+    });
+    if (!any) {
+      box.appendChild(el('div', 'feedhint', '两个平台都还没有数据，先点⟳更新数据拉一次。'));
+    }
+  }
+
+  function switchSheet(name) {
+    var feedOn = name === 'feed';
+    document.getElementById('sheet-market').hidden = feedOn;
+    document.getElementById('sheet-feed').hidden = !feedOn;
+    document.querySelectorAll('.sheetbtn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.sheet === name);
+    });
+    try { localStorage.setItem('fundvane.sheet', name); } catch (e) { /* 隐私模式等场景忽略 */ }
+    if (!feedOn) { requestAnimationFrame(function () { charts.forEach(function (c) { c.resize(); }); }); }
+  }
+  document.querySelectorAll('.sheetbtn').forEach(function (b) {
+    b.onclick = function () { switchSheet(b.dataset.sheet); };
+  });
+  renderFeed();
+  var savedSheet = 'market';
+  try { savedSheet = localStorage.getItem('fundvane.sheet') || 'market'; } catch (e) {}
+  switchSheet(savedSheet === 'feed' ? 'feed' : 'market');
 
   // 保险：等布局稳定后把每张图的尺寸校正一遍
   requestAnimationFrame(function () { charts.forEach(function (c) { c.resize(); }); });

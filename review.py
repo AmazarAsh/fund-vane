@@ -73,6 +73,8 @@ def main(argv=None) -> int:
 
     commands.add_parser("list", help="查看自选和参考指标").set_defaults(action=lambda a: app.cmd_list())
 
+    commands.add_parser("feed", help="刷新博主动态（小红书/B站，配置见 watchlist.json 的 feed 段）并重建看板").set_defaults(action=lambda a: app.cmd_feed())
+
     serve = commands.add_parser("serve", help="启动本地服务：在看板页面上直接新增/删除分类和指数、排序")
     serve.add_argument("--port", type=int, default=None, help="端口（默认 8765，被占用时自动换）")
     serve.set_defaults(action=lambda a: app.cmd_serve(a.port))

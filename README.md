@@ -7,6 +7,7 @@
 
 - **我的基金**：场外基金的净值走势 + 均线（5/10/20/60/120/250 日可勾选），以及每只基金对应方向指数的真实 K 线
 - **参考指标**：VIX 恐慌指数、恐惧与贪婪指数、美股三大指数、沪深300 / 创业板指 / 恒生指数 / 恒生科技、离岸人民币、COMEX 黄金、WTI 原油等
+- **博主动态**（第二个 sheet）：借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 拉取你关注的小红书博主、B站UP主近两天的笔记/视频，带摘要和原文链接（见下方「博主动态」章节）
 
 生成的 `dashboard.html` 是单个文件，图表库放在本地，**不联网也能打开**。
 
@@ -143,6 +144,40 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 - `ma`：看板上默认勾选的均线
 - `funds[]`：用 `add` / `remove` / `set-index` 维护，一般不用手改
 - `indices[]`：`id` 是东方财富的行情代码，可以在 [quote.eastmoney.com](https://quote.eastmoney.com/center/gridlist.html#global_indices) 上查；`group` 是看板上的分类名（自己起，改分类也可以用 `set-group` 命令）；`style` 写 `"line"` 画折线，不写画 K 线
+- `feed`：博主动态的配置，见下节
+
+## 博主动态（小红书 / B站）
+
+看板顶部的第二个 sheet。借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)（需单独 clone，本项目只通过命令行调用它，两者依赖互不干扰）拉取你关注博主近两天的笔记/视频，按博主分组显示标题、摘要、封面和原文链接。
+
+配置 watchlist.json：
+
+```json
+"feed": {
+  "enabled": true,
+  "crawler_home": "E:/coding/github-projects/MediaCrawler",
+  "days": 2,
+  "xhs_creators": ["https://www.xiaohongshu.com/user/profile/5f58bd99xxxx?xsec_token=ABxxxx&xsec_source=pc_user"],
+  "bili_creators": ["https://space.bilibili.com/20813884", "20813884"]
+}
+```
+
+- **B站博主**：space 主页链接或纯 UID 数字都行
+- **小红书博主**：必须用浏览器打开博主主页后**复制完整地址**——链接里的 `xsec_token` 是它的通行证。**token 有时效**，过期后看板上会提示对应博主拉取失败，重新复制主页地址更新配置即可
+- `days`：往前看几天（默认 2）
+
+准备与拉取：
+
+```
+# 一次性准备 MediaCrawler（它自己的 Python 3.11+ 环境）：
+cd E:/coding/github-projects/MediaCrawler
+python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\playwright install chromium
+
+review.cmd feed    # 拉取并重建看板；也可以直接点页面右上角 ⟳ 更新数据
+```
+
+**首次拉取会弹出浏览器要求扫码**（小红书 / B站各扫一次），登录态保存在 MediaCrawler 的 `browser_data/` 里，之后不用再扫。拉取失败时看板会如实提示原因，不会用旧数据或别的数据冒充。
 
 ## 已知限制
 

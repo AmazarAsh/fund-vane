@@ -2,6 +2,13 @@
   "proxy": null,
   "groups": [],
   "ma": [5, 10, 20, 60],
+  "feed": {
+    "enabled": false,
+    "crawler_home": "E:/coding/github-projects/MediaCrawler",
+    "days": 2,
+    "xhs_creators": [],
+    "bili_creators": []
+  },
   "funds": [
     {
       "code": "110020",
