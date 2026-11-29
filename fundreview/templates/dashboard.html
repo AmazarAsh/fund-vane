@@ -152,11 +152,15 @@ body.noscroll{overflow:hidden}
   'use strict';
 
   var DATA = window.__DATA__;
-  // 服务模式（review.cmd serve）下页面右侧出现管理按钮；双击 file:// 打开时是纯查看模式
-  var MANAGE = location.protocol === 'http:';
   function api(path, body) {
+    // 管理操作走本地数据服务（review.cmd serve）；双击 file:// 打开或服务未启动时到不了接口，转为明确指引
     return fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                   body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+                                   body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json(); })
+      .catch(function () {
+        return { ok: false,
+                 message: '该操作需要本地数据服务：先运行 review.cmd serve，用它打开的页面操作（更新数据也可运行 review.cmd update）' };
+      });
   }
   function afterOk(r) { if (r.ok) { location.reload(); } else { window.alert(r.message); } }
   function afterOkToast(r) {
@@ -617,11 +621,9 @@ body.noscroll{overflow:hidden}
     var entry = { card: card, chart: null, redrawn: redrawn, chartDom: null, title: s.name,
                   group: s.group || '其它', canEnlarge: false };
     card.appendChild(el('div', 'head', title + '</div>'));
-    if (MANAGE) {                              // 服务模式：移除该指数（排序在分类头部的"排序"里）
-      var rm = el('button', 'mngbtn', '移除');
-      rm.onclick = function () { twoStep(rm, function () { api('index/remove', { id: s.id }).then(afterOk); }); };
-      card.querySelector('.head').appendChild(rm);
-    }
+    var rm = el('button', 'mngbtn', '移除');
+    rm.onclick = function () { twoStep(rm, function () { api('index/remove', { id: s.id }).then(afterOk); }); };
+    card.querySelector('.head').appendChild(rm);
     if (s.status !== 'ok' && s.message) {
       card.appendChild(el('div', 'banner warn', esc(s.message)));
     } else if (s.status !== 'ok') {
@@ -704,19 +706,17 @@ body.noscroll{overflow:hidden}
     }
     groups.forEach(function (g) { buildCat(g, list.filter(function (s) { return groupOf(s) === g; }), mountTo, list); });
 
-    if (MANAGE) {                                // 服务模式：新增分类
-      var addGroup = el('button', 'mngbtn', '＋ 分类');
-      addGroup.style.marginLeft = '10px';
-      addGroup.onclick = function () {
-        if (document.getElementById('addcat-row')) { return; }
-        var form = inlineForm(document.querySelector('.colmain h2'), '新分类名称', function (v, f) {
-          f.remove();
-          api('group/add', { name: v }).then(afterOk);
-        });
-        form.id = 'addcat-row';
-      };
-      document.querySelector('.colmain h2').appendChild(addGroup);
-    }
+    var addGroup = el('button', 'mngbtn', '＋ 分类');
+    addGroup.style.marginLeft = '10px';
+    addGroup.onclick = function () {
+      if (document.getElementById('addcat-row')) { return; }
+      var form = inlineForm(document.querySelector('.colmain h2'), '新分类名称', function (v, f) {
+        f.remove();
+        api('group/add', { name: v }).then(afterOk);
+      });
+      form.id = 'addcat-row';
+    };
+    document.querySelector('.colmain h2').appendChild(addGroup);
 
     // 网址里带 #分类名/指标名，打开时会直接把这张图放大
     var parts = wantedHash();
@@ -753,36 +753,34 @@ body.noscroll{overflow:hidden}
     head.appendChild(prev);
     head.appendChild(pos);
     head.appendChild(next);
-    if (MANAGE) {                            // 服务模式：往这个分类里加指数 / 排序 / 删除这个分类
-      var sortBtn = el('button', 'mngbtn', '排序');
-      sortBtn.onclick = function () { if (items.length > 1) { openSort(cat); } };
-      var addIdx = el('button', 'mngbtn', '＋指数');
-      addIdx.onclick = function () {
-        if (inner.querySelector('.mform')) { return; }
-        inlineForm(head, '指数名称或行情代码', function (kw, form) {
-          form.remove();
-          api('index/add', { keyword: kw, group: g }).then(function (r) {
-            if (!r.ok && r.candidates && r.candidates.length) {
-              var again = inlineForm(head, '多个匹配：' + r.candidates.map(function (c) { return c.quote_id; }).join(' / '), function (code, f2) {
-                f2.remove();
-                api('index/add', { keyword: code, group: g }).then(afterOk);
-              });
-              return;
-            }
-            afterOk(r);
-          });
+    var sortBtn = el('button', 'mngbtn', '排序');
+    sortBtn.onclick = function () { if (items.length > 1) { openSort(cat); } };
+    var addIdx = el('button', 'mngbtn', '＋指数');
+    addIdx.onclick = function () {
+      if (inner.querySelector('.mform')) { return; }
+      inlineForm(head, '指数名称或行情代码', function (kw, form) {
+        form.remove();
+        api('index/add', { keyword: kw, group: g }).then(function (r) {
+          if (!r.ok && r.candidates && r.candidates.length) {
+            var again = inlineForm(head, '多个匹配：' + r.candidates.map(function (c) { return c.quote_id; }).join(' / '), function (code, f2) {
+              f2.remove();
+              api('index/add', { keyword: code, group: g }).then(afterOk);
+            });
+            return;
+          }
+          afterOk(r);
         });
-      };
-      var delCat = el('button', 'mngbtn', '删分类');
-      delCat.onclick = function () {
-        twoStep(delCat, function () {
-          api('group/delete', { name: g }).then(afterOk);
-        });
-      };
-      head.appendChild(sortBtn);
-      head.appendChild(addIdx);
-      head.appendChild(delCat);
-    }
+      });
+    };
+    var delCat = el('button', 'mngbtn', '删分类');
+    delCat.onclick = function () {
+      twoStep(delCat, function () {
+        api('group/delete', { name: g }).then(afterOk);
+      });
+    };
+    head.appendChild(sortBtn);
+    head.appendChild(addIdx);
+    head.appendChild(delCat);
       inner.appendChild(head);                     // 类名和箭头放进白卡顶部
 
       if (!items.length) {
@@ -1291,32 +1289,29 @@ body.noscroll{overflow:hidden}
     });
     dates.sort();
     var last = dates[dates.length - 1] || '—';
-    var offHint = MANAGE
-      ? '离线模式：页面由本地缓存生成（数据截至 ' + last + '）。点右上角「⟳ 更新数据」获取最新。'
-      : '离线模式：页面由本地缓存生成（数据截至 ' + last + '）。获取最新数据：运行 review.cmd update 后刷新本页。';
-    var banner = el('div', 'goffline', offHint);
+    var banner = el('div', 'goffline',
+      '离线模式：页面由本地缓存生成（数据截至 ' + last + '）。更新数据：运行 review.cmd update，或先 review.cmd serve 再点右上角 ⟳。');
     document.querySelector('.colmain').insertBefore(banner, document.querySelector('.colmain').firstChild);
   }
 
-  if (MANAGE) {                                // 服务模式：一键在线更新全部数据
-    var sideHead = document.querySelector('.ssidehead');
-    if (sideHead) {
-      var upBtn = el('button', 'mngbtn', '⟳ 更新数据');
-      upBtn.onclick = function () {
-        upBtn.disabled = true;
-        upBtn.textContent = '更新中…（约 20 秒）';
-        api('update', { full: false }).then(function (r) {
-          if (r && r.ok) { location.reload(); return; }
-          upBtn.disabled = false;
-          upBtn.textContent = '⟳ 更新失败，点此重试';
-          window.alert((r && r.message) ? ('更新失败：' + r.message) : '更新失败，请稍后重试');
-        }).catch(function () {
-          upBtn.disabled = false;
-          upBtn.textContent = '⟳ 更新失败（网络），点此重试';
-        });
-      };
-      sideHead.appendChild(upBtn);
-    }
+  // 一键在线更新全部数据（需要本地服务；file:// 打开时会给出指引）
+  var sideHead = document.querySelector('.ssidehead');
+  if (sideHead) {
+    var upBtn = el('button', 'mngbtn', '⟳ 更新数据');
+    upBtn.onclick = function () {
+      upBtn.disabled = true;
+      upBtn.textContent = '更新中…（约 20 秒）';
+      api('update', { full: false }).then(function (r) {
+        if (r && r.ok) { location.reload(); return; }
+        upBtn.disabled = false;
+        upBtn.textContent = '⟳ 更新失败，点此重试';
+        window.alert((r && r.message) ? ('更新失败：' + r.message) : '更新失败，请稍后重试');
+      }).catch(function () {
+        upBtn.disabled = false;
+        upBtn.textContent = '⟳ 更新失败（网络），点此重试';
+      });
+    };
+    sideHead.appendChild(upBtn);
   }
 
   // 保险：等布局稳定后把每张图的尺寸校正一遍
