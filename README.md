@@ -13,9 +13,9 @@
 ## 快速开始
 
 ```
-双击 review.cmd                  = 更新数据并打开看板
+双击 serve.cmd                   = 启动本地服务并自动打开看板（页面上可直接管理，见下文）
+review.cmd update                = 只刷新全部数据（页面上点 ⟳ 也一样）
 review.cmd add 161725            把基金加入自选（也可以直接给名称，会列出候选）
-review.cmd add 白酒
 review.cmd list                  查看自选
 ```
 
@@ -97,8 +97,8 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 
 看板上的管理按钮**始终显示**（每个分类标题右侧的 排序 / ＋指数 / 删分类、卡片右上角的 移除、信号栏顶部的 ⟳ 更新数据、"参考指标"旁的 ＋ 分类）：
 
-- **`review.cmd serve` 启动本地服务**（自动打开它给出的地址）：所有操作**直接生效**——改 watchlist.json、拉新指数历史、即时重建看板
-- **直接双击 dashboard.html**：浏览正常；点保存类操作会提示"需要本地数据服务"，照提示运行一次 `review.cmd serve` 即可
+- **双击 `serve.cmd`**（或运行 `review.cmd serve`）：启动本地服务并自动打开看板——所有操作**直接生效**——改 watchlist.json、拉新指数历史、即时重建看板
+- 弹出的黑色窗口就是服务本身：保持开着；不用了关掉窗口（或 Ctrl+C）即停止
 
 各按钮功能：
 
@@ -107,7 +107,7 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 - **移除**（每张卡片右上角）：从参考指标移除该指数（两段式确认）
 - **⟳ 更新数据**（信号栏顶部）：一键在线更新全部数据，完成后页面自动刷新
 
-服务只监听本机（127.0.0.1），别的机器访问不到；用完 Ctrl+C 停止即可。
+服务只监听本机（127.0.0.1），别的机器访问不到。
 
 ## 东方财富的限流（重要）
 
@@ -161,7 +161,8 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 ## 目录结构
 
 ```
-review.cmd / review.py     入口
+serve.cmd                  启动本地服务（双击即用，页面上直接管理）
+review.cmd / review.py     命令行入口（update / add / serve 等，见上表）
 watchlist.json             自选配置
 fundreview/
   http.py                  请求：限速、重试、被拒后熔断
