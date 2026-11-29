@@ -163,7 +163,9 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 ```
 
 - **B站博主**：space 主页链接或纯 UID 数字都行
-- **小红书博主**：必须用浏览器打开博主主页后**复制完整地址**——链接里的 `xsec_token` 是它的通行证。**token 有时效**，过期后看板上会提示对应博主拉取失败，重新复制主页地址更新配置即可
+- **小红书博主**：必须用浏览器打开博主主页后**复制完整地址**——链接里的 `xsec_token` 是它的通行证。**token 有时效**，过期后看板上会提示对应博主拉取失败。刷新办法二选一：重跑 MediaCrawler 的发现工具按名字自动找链接并核对昵称——
+  `E:/coding/github-projects/MediaCrawler/.venv/Scripts/python.exe -X utf8 tools/xhs_find_creators.py 博主名1 博主名2 ...`
+  或手动在浏览器里打开博主主页复制地址更新配置
 - `days`：往前看几天（默认 2）
 
 准备与拉取：
