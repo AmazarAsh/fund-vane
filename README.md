@@ -148,7 +148,7 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 
 ## 博主动态（小红书 / B站）
 
-看板顶部的第二个 sheet。借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)（需单独 clone，本项目只通过命令行调用它，两者依赖互不干扰）拉取你关注博主近两天的笔记/视频，**按日期分栏**显示标题、摘要、封面和原文链接；点开原文自动记**已读**（也可手动切换），徽章和日期头实时显示未读数，列表保留最近三个有动态的日期。
+看板顶部的第二个 sheet。借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)（需单独 clone，本项目只通过命令行调用它，两者依赖互不干扰）拉取你关注博主近两天的笔记/视频，**按日期分栏**、大图卡片展示；点开原文自动记**已读**（图上的已读标签可手动切换），徽章和日期头实时显示未读数，列表保留最近三个有动态的日期。
 
 配置 watchlist.json：
 
