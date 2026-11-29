@@ -279,6 +279,7 @@ def cmd_update(*, full: bool = False, offline: bool = False, open_browser: bool 
             else:
                 try:
                     dj_cache["v"] = danjuan.fetch_valuations()
+                    _save_dj_snapshot(dj_cache["v"])      # 存快照，离线重建时估值条不消失
                 except FetchError:
                     dj_cache["v"] = None
         return dj_cache["v"]
@@ -423,8 +424,31 @@ def _fund_payload(entry: dict, result: Result, index_result: Result | None, dj) 
     return data
 
 
+def _dj_snapshot_path():
+    return store.DATA_DIR / "dj.json"
+
+
+def _save_dj_snapshot(vals: dict) -> None:
+    try:
+        store.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        _dj_snapshot_path().write_text(json.dumps(vals, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _load_dj_snapshot() -> dict | None:
+    try:
+        return json.loads(_dj_snapshot_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def offline_payload(cfg: dict, dj) -> dict:
-    """不联网，用本地缓存组装看板数据（本地服务模式重建页面用）。dj 是蛋卷估值字典或 None。"""
+    """不联网，用本地缓存组装看板数据（本地服务模式重建页面用）。
+
+    dj 是蛋卷估值字典或 None；None 时回退到最近一次在线拉取的快照，估值条不消失。"""
+    if not dj:
+        dj = _load_dj_snapshot()
     results = {}
     for item in cfg["indices"]:
         key = item["id"]
