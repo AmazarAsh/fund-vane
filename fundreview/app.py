@@ -275,7 +275,7 @@ def cmd_update(*, full: bool = False, offline: bool = False, open_browser: bool 
     def dj_valuations() -> dict | None:
         if "v" not in dj_cache:
             if offline:
-                dj_cache["v"] = None
+                dj_cache["v"] = _load_dj_snapshot()       # 离线也用最近一次在线拉到的估值快照，估值条不消失
             else:
                 try:
                     dj_cache["v"] = danjuan.fetch_valuations()
