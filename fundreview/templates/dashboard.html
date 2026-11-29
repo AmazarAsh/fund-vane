@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FundVane · 每日复盘</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--text:#1f2933;--muted:#6b7280;--border:#e4e7ec;--up:#d64550;--down:#2a9d6e;--accent:#2563eb}
+:root{--bg:#f4f5f7;--card:#fff;--text:#1f2933;--muted:#57606a;--border:#e4e7ec;--up:#c73e3e;--down:#177e4e;--accent:#1d4ed8}
 *{box-sizing:border-box}
 [hidden]{display:none!important}   /* 卡片靠 hidden 屐藏；作者样式里的 display:flex 会盖掉浏览器默认规则，这里补上 */
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
@@ -16,7 +16,7 @@ header .asof{font-size:12px;color:var(--muted)}
 .layout{max-width:1880px;margin:0 auto;padding:0 14px 56px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 .colmain{min-width:0}
 .side{position:sticky;top:64px;display:flex;flex-direction:column;gap:14px}
-.mngbtn{font:inherit;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;padding:1px 7px;cursor:pointer;flex:none;white-space:nowrap}
+.mngbtn{font:inherit;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;padding:1px 7px;cursor:pointer;flex:none;white-space:nowrap}
 .mngbtn:hover{color:var(--accent);border-color:var(--accent)}
 .mngbtn.danger{color:#b91c1c;border-color:#f3c1c1}
 .sortlist{margin:4px 0 6px}
@@ -24,10 +24,10 @@ header .asof{font-size:12px;color:var(--muted)}
 .sortrow:hover{border-color:#c8d2e0}
 .sortrow.dragging{opacity:.45}
 .sortrow.drop-hint{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.sortrow .sidx{color:#9ca3af;font-size:11px;flex:none}
+.sortrow .sidx{color:#64748b;font-size:12px;flex:none}
 .sortrow .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.sortrow .sid{color:#9ca3af;font-size:11px;flex:none}
-.sortrow .shandle{color:#9ca3af;font-size:16px;letter-spacing:2px;cursor:grab;user-select:none;flex:none}
+.sortrow .sid{color:#64748b;font-size:12px;flex:none}
+.sortrow .shandle{color:#64748b;font-size:16px;letter-spacing:2px;cursor:grab;user-select:none;flex:none}
 .mform{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px}
 .mform input{font:inherit;font-size:12px;flex:1;min-width:120px;border:1px solid var(--border);border-radius:5px;padding:3px 8px}
 .ssidehead{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:2px}
@@ -35,7 +35,8 @@ header .asof{font-size:12px;color:var(--muted)}
 .sblock{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .stitle{font-size:13px;font-weight:600;margin:0 0 12px}
 .gbar{position:relative;height:18px;margin-top:20px;border-radius:8px;background:linear-gradient(90deg,#c94f4f,#e0a63e 50%,#57a56b)}
-.glbl{position:absolute;top:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,.95);font-size:10px;font-weight:600;text-shadow:0 0 2px rgba(0,0,0,.3)}
+.glabels{position:relative;height:18px;margin:4px 0 0;font-size:12px;color:var(--muted)}
+.glabels span{position:absolute;transform:translateX(-50%)}
 .ghistrow{position:relative;height:22px}
 .ghist{position:absolute;top:2px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
 .ghist .gtri-up{display:block;margin:0 auto;width:0;height:0;border:5px solid transparent;border-bottom-color:#334155}
@@ -47,7 +48,7 @@ header .asof{font-size:12px;color:var(--muted)}
 .pill{font-size:13px;font-weight:600;padding:2px 14px;border-radius:6px}
 .pill.yes{background:#e3f4ea;color:#1b7f52}
 .pill.no{background:#fde2e4;color:#b91c1c}
-.snote{margin-top:9px;font-size:11px;color:var(--muted);line-height:1.7}
+.snote{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.7}
 .vstrip{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:12px}
 .vtag{color:var(--muted);flex:none}
 .vval{font-weight:600;flex:none;font-variant-numeric:tabular-nums}
@@ -66,7 +67,7 @@ h2{margin:26px 0 12px;font-size:15px;font-weight:600;scroll-margin-top:64px}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;flex-wrap:wrap}
 .title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .name{font-size:16px;font-weight:600}
-.tag{padding:1px 7px;border-radius:4px;background:#f1f3f6;color:var(--muted);font-size:11px}
+.tag{padding:1px 7px;border-radius:4px;background:#f1f3f6;color:var(--muted);font-size:12px}
 .badge{padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}
 .lv0{background:#e3f4ea;color:#1b7f52}.lv1{background:#eef6e4;color:#4d7c0f}.lv2{background:#fdf3d7;color:#92400e}.lv3{background:#ffe8d6;color:#c2410c}.lv4{background:#fde2e4;color:#b91c1c}
 .controls{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
@@ -78,7 +79,7 @@ h2{margin:26px 0 12px;font-size:15px;font-weight:600;scroll-margin-top:64px}
 .controls label{display:inline-flex;align-items:center;gap:2px;padding:0 3px;cursor:pointer;user-select:none}
 .controls input{margin:0;accent-color:var(--accent)}
 .stats{display:flex;gap:6px 22px;flex-wrap:wrap;margin:10px 0 2px}
-.stat .k{font-size:11px;color:var(--muted)}
+.stat .k{font-size:12px;color:var(--muted)}
 .stat .v{font-size:15px;font-variant-numeric:tabular-nums}
 .up{color:var(--up)}.down{color:var(--down)}
 .banner{margin-top:10px;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.7}
@@ -88,7 +89,10 @@ h2{margin:26px 0 12px;font-size:15px;font-weight:600;scroll-margin-top:64px}
 .placeholder{height:150px;margin:12px 0 10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:#fafbfc;border:1px dashed var(--border);border-radius:8px}
 .chart{height:330px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.hint{align-self:center;margin:12px 0;padding:18px;border:1px dashed var(--border);border-radius:8px;color:var(--muted);font-size:12px;line-height:1.8}
+.hint{align-self:center;margin:10px 0;padding:2px 4px;border:0;background:transparent;color:var(--muted);font-size:12px;line-height:1.8}
+.toastmsg{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);background:#334155;color:#fff;font-size:13px;padding:8px 18px;border-radius:8px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
+.toastmsg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.goffline{margin:0 0 16px;padding:8px 14px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px}
 .hint code{font-family:Consolas,monospace;color:var(--text);background:#f1f3f6;padding:0 4px;border-radius:3px}
 .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 24px}   /* 默认 stretch：同一行两个分类等高 */
 @media (max-width:1180px){.cats{grid-template-columns:1fr}}
@@ -104,7 +108,7 @@ h2{margin:26px 0 12px;font-size:15px;font-weight:600;scroll-margin-top:64px}
 .chead:active{cursor:grabbing}
 .chead .gname{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
 .chead .cdot{width:9px;height:9px;border-radius:3px;flex:none}
-.chead .count{font-size:12px;color:#9ca3af}
+.chead .count{font-size:12px;color:var(--muted)}
 .chead .spacer{flex:1}
 .chead .garrow{font:inherit;font-size:15px;line-height:1;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:5px;width:30px;height:27px;cursor:pointer}
 .chead button:hover{color:var(--accent);border-color:var(--accent)}
@@ -155,6 +159,16 @@ body.noscroll{overflow:hidden}
                                    body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
   }
   function afterOk(r) { if (r.ok) { location.reload(); } else { window.alert(r.message); } }
+  function afterOkToast(r) {
+    if (r.ok) { toast(r.message); setTimeout(function () { location.reload(); }, 900); }
+    else { window.alert(r.message); }
+  }
+  function toast(text) {
+    var t = el('div', 'toastmsg', esc(text));
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('show'); }, 30);
+    setTimeout(function () { t.remove(); }, 1400);
+  }
 
   // 在参照元素后面插一行输入表单；确定时回调 onOk(输入值, 表单)
   function inlineForm(afterEl, placeholder, onOk) {
@@ -194,7 +208,7 @@ body.noscroll{overflow:hidden}
       btn.onclick = btn._orig;
     }, 3000);
   }
-  var UP = '#d64550', DOWN = '#2a9d6e', MUTED = '#6b7280', BORDER = '#e4e7ec', GRID = '#eef0f3', ACCENT = '#2563eb';
+  var UP = '#c73e3e', DOWN = '#177e4e', MUTED = '#57606a', BORDER = '#e4e7ec', GRID = '#eef0f3', ACCENT = '#1d4ed8';
   var MA_COLORS = { 5: '#d97706', 10: '#0ea5e9', 20: '#db2777', 60: '#7c3aed', 120: '#a16207', 250: '#475569' };
   var VIX_COLOR = '#334155';     // 叠加的恐慌指数线
   var ALL_MA = [5, 10, 20, 60, 120, 250];
@@ -374,7 +388,7 @@ body.noscroll{overflow:hidden}
     return function (params) {
       if (!params || !params.length) { return ''; }
       var i = params[0].dataIndex;
-      var html = '<div style="font-size:11px;color:#94a3b8">' + d.dates[i] + '</div>';
+      var html = '<div style="font-size:12px;color:#64748b">' + d.dates[i] + '</div>';
       var value = o.candles
         ? '开 ' + fmt(d.o[i], digits) + '&ensp;收 ' + fmt(d.c[i], digits)
           + '<br>高 ' + fmt(d.h[i], digits) + '&ensp;低 ' + fmt(d.l[i], digits)
@@ -546,18 +560,12 @@ body.noscroll{overflow:hidden}
     group(['day', 'week'], 'period', function (p) { return p === 'day' ? '日K' : '周K'; });
     box.appendChild(el('span', 'sep'));
     var mas = el('span');
-    ALL_MA.forEach(function (k) {
-      var label = el('label', null, '<input type="checkbox"> MA' + k);
-      var input = label.firstChild;
-      input.checked = st.ma.indexOf(k) >= 0;
-      input.onchange = function () {
-        st.ma = input.checked ? st.ma.concat([k]) : st.ma.filter(function (x) { return x !== k; });
-        st.ma.sort(function (a, b) { return a - b; });
-        redraw();
-      };
-      mas.appendChild(label);
-    });
+    [5, 10, 20, 60].forEach(function (k) { mas.appendChild(maCheck(k)); });
     box.appendChild(mas);
+    var masLong = el('span');
+    [120, 250].forEach(function (k) { var lb = maCheck(k); lb.style.color = 'var(--muted)'; masLong.appendChild(lb); });
+    box.appendChild(el('span', 'sep'));
+    box.appendChild(masLong);
     if (withVix) {                   // 叠加同期的 VIX，画在右侧的独立刻度上
       var vlabel = el('label', null, '<input type="checkbox"> VIX');
       var vinput = vlabel.firstChild;
@@ -578,6 +586,18 @@ body.noscroll{overflow:hidden}
     };
     box.sync();
     return box;
+
+    function maCheck(k) {
+      var label = el('label', null, '<input type="checkbox"> MA' + k);
+      var input = label.firstChild;
+      input.checked = st.ma.indexOf(k) >= 0;
+      input.onchange = function () {
+        st.ma = input.checked ? st.ma.concat([k]) : st.ma.filter(function (x) { return x !== k; });
+        st.ma.sort(function (a, b) { return a - b; });
+        redraw();
+      };
+      return label;
+    }
   }
 
   // ---------------------------------------------------------------- 卡片
@@ -602,8 +622,10 @@ body.noscroll{overflow:hidden}
       rm.onclick = function () { twoStep(rm, function () { api('index/remove', { id: s.id }).then(afterOk); }); };
       card.querySelector('.head').appendChild(rm);
     }
-    if (s.status !== 'ok') {
+    if (s.status !== 'ok' && s.message) {
       card.appendChild(el('div', 'banner warn', esc(s.message)));
+    } else if (s.status !== 'ok') {
+      // 离线缓存等无文字的提示：不重复挂横幅（全局横幅/页头"截至"已覆盖）
     } else if (s.source) {
       card.appendChild(el('div', 'sub', esc(s.source) + (s.info && s.info.updated ? '，更新于 ' + esc(s.info.updated) + '（北京时间）' : '')));
     }
@@ -834,13 +856,21 @@ body.noscroll{overflow:hidden}
     return entries.filter(function (en) { return en.canEnlarge; }).sort(function (a, b) { return a.order - b.order; });
   }
 
+  function ensureOverlay() {
+    if (overlay) { return; }
+    overlay = el('div', 'overlay');
+    overlay.addEventListener('click', function (e) {
+      if (e.target !== overlay) { return; }
+      if (sortCat) { closeSort(); }
+      else if (fundFloat) { closeFundFloat(); }
+      else if (opened) { closeLarge(); }
+    });
+    document.body.appendChild(overlay);
+  }
+
   function openLarge(entry) {
-    if (sortCat) { return; }                 // 排序浮窗开着时不响应放大
-    if (!overlay) {
-      overlay = el('div', 'overlay');
-      overlay.addEventListener('click', function (e) { if (e.target === overlay) { closeLarge(); } });
-      document.body.appendChild(overlay);
-    }
+    if (sortCat || fundFloat) { return; }
+    ensureOverlay();
     if (opened) { closeLarge(); }
     opened = entry;
     entry.card.hidden = false;                 // 深链/浮窗里"下一张"打开的可能是没显示过的卡片
@@ -894,6 +924,49 @@ body.noscroll{overflow:hidden}
     return bar;
   }
 
+  // ---------------------------------------------------------------- 基金卡放大浮窗
+
+  var fundFloat = null;   // { entry, parent, next }
+
+  function openFundLarge(entry) {
+    if (sortCat || opened || fundFloat) { return; }
+    ensureOverlay();
+    fundFloat = { entry: entry, parent: entry.card.parentNode, next: entry.card.nextSibling };
+    var win = el('div', 'floatwin');
+    var bar = el('div', 'floatbar');
+    bar.appendChild(el('span', null, '<b>' + esc(entry.name) + '</b>'));
+    bar.appendChild(el('span', 'spacer'));
+    var close = el('button', null, '关闭（Esc）');
+    close.onclick = closeFundFloat;
+    bar.appendChild(close);
+    win.appendChild(bar);
+    entry.card.classList.add('large');
+    win.appendChild(entry.card);
+    overlay.innerHTML = '';
+    overlay.appendChild(win);
+    overlay.hidden = false;
+    document.body.classList.add('noscroll');
+    resizeCardCharts(entry.card);
+  }
+
+  function closeFundFloat() {
+    var st = fundFloat;
+    fundFloat = null;
+    st.entry.card.classList.remove('large');
+    fundCardEls.forEach(function (c) { c.parentNode.appendChild(c); });   // 按原顺序放回
+    overlay.hidden = true;
+    overlay.innerHTML = '';
+    document.body.classList.remove('noscroll');
+    resizeCardCharts(st.entry.card);
+  }
+
+  function resizeCardCharts(card) {
+    card.querySelectorAll('.chart').forEach(function (dom) {
+      var inst = echarts.getInstanceByDom(dom);
+      if (inst) { inst.resize(); }
+    });
+  }
+
   // ---------------------------------------------------------------- 分类内排序浮窗：拖动 ≡ 调整顺序，即时保存
 
   var sortCat = null;
@@ -903,20 +976,16 @@ body.noscroll{overflow:hidden}
     overlay.hidden = true;
     overlay.innerHTML = '';
     document.body.classList.remove('noscroll');
-    location.reload();                       // 主页面按新顺序重建
+    // 顺序在拖放时已原位生效（卡片 DOM 已重排），无需整页刷新
   }
 
   function openSort(cat) {
     if (opened) { closeLarge(); }
-    if (!overlay) {
-      overlay = el('div', 'overlay');
-      overlay.addEventListener('click', function (e) { if (e.target === overlay) { closeSort(); } });
-      document.body.appendChild(overlay);
-    }
+    ensureOverlay();
     sortCat = cat;
     var win = el('div', 'floatwin sortwin');
     var bar = el('div', 'floatbar');
-    var tip = el('span', null, '<b>排序</b> — ' + esc(cat.name) + '　<span style="color:#9ca3af;font-weight:400">拖动 ≡ 调整顺序，松手即保存</span>');
+    var tip = el('span', null, '<b>排序</b> — ' + esc(cat.name) + '　<span style="color:#57606a;font-weight:400">拖动 ≡ 调整顺序，松手即保存</span>');
     bar.appendChild(tip);
     bar.appendChild(el('span', 'spacer'));
     var close = el('button', null, '关闭');
@@ -965,6 +1034,11 @@ body.noscroll{overflow:hidden}
           var byId = {};
           cat.items.forEach(function (s) { byId[s.id] = s; });
           cat.items = arr.map(function (id) { return byId[id]; });
+          var entryById = {};
+          cat.entries.forEach(function (en) { entryById[en.id] = en; });
+          cat.entries = arr.map(function (id) { return entryById[id]; });
+          cat.cur = 0;
+          cat.entries.forEach(function (en, i) { en.card.hidden = i !== 0; cat.inner.appendChild(en.card); });
           renderRows();
           api('index/reorder', { group: cat.name, ids: arr }).then(function (r) { if (!r.ok) { window.alert(r.message); } });
         });
@@ -980,6 +1054,7 @@ body.noscroll{overflow:hidden}
 
   document.addEventListener('keydown', function (e) {
     if (sortCat) { if (e.key === 'Escape') { closeSort(); } return; }
+    if (fundFloat) { if (e.key === 'Escape') { closeFundFloat(); } return; }
     if (!opened) { return; }
     if (e.key === 'Escape') { closeLarge(); }
     else if (e.key === 'ArrowLeft') { step(-1); }
@@ -995,8 +1070,16 @@ body.noscroll{overflow:hidden}
       + esc(f.code) + '</span>' + (f.type ? '<span class="tag">' + esc(f.type) + '</span>' : '') + '</div>'));
     if (f.status !== 'ok') { card.appendChild(el('div', 'banner warn', esc(f.message))); }
     card.appendChild(el('div', null, statsHtml(f.stats, '净值', 4, true)));
+    if (f.trend200 && isNum(f.trend200.ma200)) {           // 中期趋势结论：收盘在 200 日均线的上/下方
+      var tstat = el('div', 'stat');
+      tstat.appendChild(el('div', 'k', '中期趋势'));
+      tstat.appendChild(el('div', 'v ' + (f.trend200.above ? 'up' : 'down'),
+        f.trend200.above ? '200日线上方' : '200日线下方'));
+      card.querySelector('.stats').appendChild(tstat);
+    }
 
     var redrawn = [];
+    var fundEntry = { card: card, charts: redrawn, name: f.name };
     var ctrl = controls(st, redraw, function (group) {
       group(['line', 'candle'], 'shape', function (v) { return v === 'line' ? '走势' : 'K线'; });
       group(['adj', 'unit'], 'nav', function (v) { return v === 'adj' ? '复权净值' : '单位净值'; });
@@ -1037,6 +1120,9 @@ body.noscroll{overflow:hidden}
       navOption.name = st.nav === 'adj' ? '复权净值' : '单位净值';
       return priceOption(navSeries(), st, navOption);
     }, group));
+    var enlargeBtn = el('button', 'mngbtn', '放大');
+    enlargeBtn.onclick = function () { openFundLarge(fundEntry); };
+    card.querySelector('.head').appendChild(enlargeBtn);
 
     var index = f.index;
     if (index && index.dates && index.dates.length) {
@@ -1056,7 +1142,7 @@ body.noscroll{overflow:hidden}
         : '这只基金没有对应的参考指数（主动管理型基金常见）。想看某个方向的 K 线，可以手动指定：<br>'
           + '<code>python review.py set-index ' + esc(f.code) + ' 中证医药</code>　指数名也可以换成行情代码。'));
     }
-    return card;
+    return fundEntry;
 
     function redraw() {
       ctrl.sync();
@@ -1076,7 +1162,7 @@ body.noscroll{overflow:hidden}
   // ---------------------------------------------------------------- 估值分位条
 
   // 分位四档：≤20 低估（绿）、20-50 合理偏低（浅绿）、50-80 合理偏高（黄）、≥80 高估（红）
-  var VAL_ZONES = [[20, '低估', '#2e8f5d'], [50, '合理偏低', '#5f9d5f'], [80, '合理偏高', '#c9962a'], [999, '高估', '#c0453f']];
+  var VAL_ZONES = [[20, '低估', '#137c4e'], [50, '合理偏低', '#3f8452'], [80, '合理偏高', '#a37514'], [999, '高估', '#b23a35']];
 
   function valStrip(v) {
     var strip = el('div', 'vstrip');
@@ -1121,15 +1207,17 @@ body.noscroll{overflow:hidden}
     // 反向读法：高 VIX（恐慌）→ 绿端；低 VIX（沸腾）→ 红端
     var pct = Math.min(Math.max((v.value - lo) / (hi - lo), 0), 1) * 100;
     var bar = el('div', 'gbar');
-    [['沸腾', 6.7], ['正常', 40], ['恐慌', 83.3]].forEach(function (t) {
-      var lbl = el('span', 'glbl', t[0]);
-      lbl.style.left = t[1] + '%';
-      bar.appendChild(lbl);
-    });
     var mark = el('div', 'gmark', '<span class="gval">' + v.value.toFixed(1) + '</span><span class="gtri"></span>');
     mark.style.left = pct + '%';
     bar.appendChild(mark);
     block.appendChild(bar);
+    var glabels = el('div', 'glabels');
+    [['沸腾', 6.7], ['正常', 40], ['恐慌', 83.3]].forEach(function (t) {
+      var lbl = el('span', null, t[0]);
+      lbl.style.left = t[1] + '%';
+      glabels.appendChild(lbl);
+    });
+    block.appendChild(glabels);
 
     if (isNum(v.pct_rank)) {                     // 第二个标记：当前值在近一年里的分位
       var row = el('div', 'ghistrow');
@@ -1186,8 +1274,25 @@ body.noscroll{overflow:hidden}
   if (!DATA.funds.length) {
     funds.appendChild(el('div', 'card empty', '自选里还没有基金。添加：<code>python review.py add &lt;基金代码&gt;</code>，也可以直接给基金名称。'));
   }
-  DATA.funds.forEach(function (f) { fundCard(f, funds); });
+  var fundCards = [];
+  var fundCardEls = [];
+  DATA.funds.forEach(function (f) {
+    var entry = fundCard(f, funds);          // 建卡片（含图表），返回引用供放大浮窗用
+    fundCards.push(entry);
+    fundCardEls.push(entry.card);
+  });
   buildSide();
+
+  // 离线模式：一条全局横幅说明来源，卡片不再逐条重复
+  if (DATA.offline) {
+    var dates = [];
+    (DATA.indices || []).concat(DATA.funds || []).forEach(function (s) {
+      if (s.dates && s.dates.length) { dates.push(s.dates[s.dates.length - 1]); }
+    });
+    dates.sort();
+    var banner = el('div', 'goffline', '离线模式：页面由本地缓存生成（数据截至 ' + (dates[dates.length - 1] || '—') + '）。点右上角「⟳ 更新数据」获取最新。');
+    document.querySelector('.colmain').insertBefore(banner, document.querySelector('.colmain').firstChild);
+  }
 
   if (MANAGE) {                                // 服务模式：一键在线更新全部数据
     var sideHead = document.querySelector('.ssidehead');
@@ -1196,7 +1301,15 @@ body.noscroll{overflow:hidden}
       upBtn.onclick = function () {
         upBtn.disabled = true;
         upBtn.textContent = '更新中…（约 20 秒）';
-        api('update', { full: false }).then(function () { location.reload(); });
+        api('update', { full: false }).then(function (r) {
+          if (r && r.ok) { location.reload(); return; }
+          upBtn.disabled = false;
+          upBtn.textContent = '⟳ 更新失败，点此重试';
+          window.alert((r && r.message) ? ('更新失败：' + r.message) : '更新失败，请稍后重试');
+        }).catch(function () {
+          upBtn.disabled = false;
+          upBtn.textContent = '⟳ 更新失败（网络），点此重试';
+        });
       };
       sideHead.appendChild(upBtn);
     }

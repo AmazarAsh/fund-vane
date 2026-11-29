@@ -229,7 +229,7 @@ def _cached(key: str, source: str = "") -> Result:
     """离线模式：只读本地缓存。"""
     bars = store.load(key)
     if bars:
-        return Result(bars, "stale", f"离线模式，没有联网更新，显示缓存至 {bars[-1].date}", source)
+        return Result(bars, "stale", "", source)     # 文字由页头全局离线横幅统一说明
     return Result([], "error", "离线模式，本地没有这项数据的缓存")
 
 
@@ -312,6 +312,7 @@ def cmd_update(*, full: bool = False, offline: bool = False, open_browser: bool 
         "generated_at": dt.datetime.now(_BEIJING).strftime("%Y-%m-%d %H:%M"),
         "ma": cfg["ma"],
         "groups": cfg.get("groups") or [],
+        "offline": offline,
         "indices": [_index_payload(item, results[item["id"]], dj_valuations)
                     for item in cfg["indices"] if item["id"] in results],
         "funds": funds,
@@ -396,10 +397,15 @@ def _index_payload(item: dict, result: Result, dj) -> dict:
 def _fund_payload(entry: dict, result: Result, index_result: Result | None, dj) -> dict:
     bars = result.bars
     adjusted = indicators.adjusted_nav(bars)
+    closes = [b.close for b in result.bars]
+    trend200 = None
+    if len(closes) >= 200:
+        ma200 = indicators.ma(closes, 200)[-1]
+        trend200 = {"above": closes[-1] > ma200, "ma200": round(ma200, 1), "close": closes[-1]}
     data = {
         "code": entry["code"], "name": entry.get("name") or entry["code"], "type": entry.get("type", ""),
         "status": result.status, "message": result.message,
-        "stats": indicators.summary(bars, adjusted),
+        "stats": indicators.summary(bars, adjusted), "trend200": trend200,
         "dates": [b.date for b in bars], "nav": [b.close for b in bars],
         "adj": [round(v, 6) for v in adjusted], "pct": [b.pct for b in bars],
         "notes": {b.date: fund.clean_note(b.note) for b in bars if b.note},
@@ -430,6 +436,7 @@ def offline_payload(cfg: dict, dj) -> dict:
         "generated_at": dt.datetime.now(_BEIJING).strftime("%Y-%m-%d %H:%M"),
         "ma": cfg["ma"],
         "groups": cfg.get("groups") or [],
+        "offline": True,
         "indices": [_index_payload(item, results[item["id"]], dj) for item in cfg["indices"]],
         "funds": funds,
         "signals": _signals_payload(results.get("VIX"), _cached("100.NDX100"), _cached("107.UUP")),
