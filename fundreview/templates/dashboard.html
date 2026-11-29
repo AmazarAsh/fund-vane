@@ -1290,7 +1290,11 @@ body.noscroll{overflow:hidden}
       if (s.dates && s.dates.length) { dates.push(s.dates[s.dates.length - 1]); }
     });
     dates.sort();
-    var banner = el('div', 'goffline', '离线模式：页面由本地缓存生成（数据截至 ' + (dates[dates.length - 1] || '—') + '）。点右上角「⟳ 更新数据」获取最新。');
+    var last = dates[dates.length - 1] || '—';
+    var offHint = MANAGE
+      ? '离线模式：页面由本地缓存生成（数据截至 ' + last + '）。点右上角「⟳ 更新数据」获取最新。'
+      : '离线模式：页面由本地缓存生成（数据截至 ' + last + '）。获取最新数据：运行 review.cmd update 后刷新本页。';
+    var banner = el('div', 'goffline', offHint);
     document.querySelector('.colmain').insertBefore(banner, document.querySelector('.colmain').firstChild);
   }
 
