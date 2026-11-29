@@ -43,7 +43,7 @@ def _write_request(cfg: dict, platform: str) -> Path:
     """把博主列表、天数、输出路径写成 MediaCrawler 的请求 JSON。"""
     f = feed_cfg(cfg)
     req = {
-        "days": int(f.get("days") or 2),
+        "days": int(f.get("days") or 3),
         "creators": f.get(f"{platform}_creators") or [],
         "output": str(result_path()),
     }

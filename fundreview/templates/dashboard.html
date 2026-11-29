@@ -1483,7 +1483,7 @@ body.noscroll{overflow:hidden}
     ta.href = it.url || '#';
     ta.target = '_blank';
     ta.rel = 'noreferrer';
-    ta.textContent = it.title || '(无标题)';
+    ta.textContent = it.title || (it.summary || '').slice(0, 40) || '(无标题)';
     ta.onclick = function () { markRead(it.id, true); applyRead(); refreshFeedBadges(); };   // 点开原文即记已读
     body.appendChild(ta);
     var meta = el('div', 'feedcardmeta');
