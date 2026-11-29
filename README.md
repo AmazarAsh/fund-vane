@@ -7,7 +7,7 @@
 
 - **我的基金**：场外基金的净值走势 + 均线（5/10/20/60/120/250 日可勾选），以及每只基金对应方向指数的真实 K 线
 - **参考指标**：VIX 恐慌指数、恐惧与贪婪指数、美股三大指数、沪深300 / 创业板指 / 恒生指数 / 恒生科技、离岸人民币、COMEX 黄金、WTI 原油等
-- **博主动态**（第二个 sheet）：借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 拉取你关注的小红书博主、B站UP主近两天的笔记/视频，带摘要和原文链接（见下方「博主动态」章节）
+- **博主动态**（第二个 sheet）：借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 拉取你关注的小红书博主、B站UP主最近几天的笔记/视频，带摘要和原文链接（见下方「博主动态」章节）
 
 生成的 `dashboard.html` 是单个文件，图表库放在本地，**不联网也能打开**。
 
@@ -58,8 +58,6 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 | `review.cmd probe` | 从本机逐个实测数据源，排障时用 |
 
 ## 看板怎么用
-
-<!-- 建议截一张看板全页图存为 docs/screenshot.png 并在此引用：![看板](docs/screenshot.png) -->
 
 每张图上方是一排控件：
 
@@ -150,23 +148,25 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 
 ## 博主动态（小红书 / B站）
 
-看板顶部的第二个 sheet。借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)（需单独 clone，本项目只通过命令行调用它，两者依赖互不干扰）拉取你关注博主近两天的笔记/视频，**按日期分栏**、大图卡片展示；点开原文自动记**已读**（图上的已读标签可手动切换），徽章和日期头实时显示未读数，列表保留最近三个有动态的日期。
+看板顶部的第二个 sheet。借助 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)（需单独 clone **包含 feed 模式的版本**，本项目只通过命令行调用它，两者依赖互不干扰）拉取你关注博主最近几天的笔记/视频，**按日期分栏**、大图卡片展示；点开原文自动记**已读**（图上的已读标签可手动切换），徽章和日期头实时显示未读数，列表保留最近三个有动态的日期。
 
 配置 watchlist.json：
 
 ```json
 "feed": {
   "enabled": true,
-  "crawler_home": "E:/coding/github-projects/MediaCrawler",
-  "days": 2,
+  "crawler_home": "D:/path/to/MediaCrawler",
+  "days": 3,
   "xhs_creators": ["https://www.xiaohongshu.com/user/profile/5f58bd99xxxx?xsec_token=ABxxxx&xsec_source=pc_user"],
   "bili_creators": ["https://space.bilibili.com/20813884", "20813884"]
 }
 ```
 
+- `crawler_home`：你本地 MediaCrawler 仓库的**绝对路径**（本项目通过命令行调用它）
+
 - **B站博主**：space 主页链接或纯 UID 数字都行
-- **小红书博主**：必须用浏览器打开博主主页后**复制完整地址**——链接里的 `xsec_token` 是它的通行证。**token 有时效**，过期后看板上会提示对应博主拉取失败。刷新办法二选一：重跑 MediaCrawler 的发现工具按名字自动找链接并核对昵称——
-  `E:/coding/github-projects/MediaCrawler/.venv/Scripts/python.exe -X utf8 tools/xhs_find_creators.py 博主名1 博主名2 ...`
+- **小红书博主**：必须用浏览器打开博主主页后**复制完整地址**——链接里的 `xsec_token` 是它的通行证。**token 有时效**，过期后看板上会提示对应博主拉取失败。刷新办法二选一：在 MediaCrawler 目录里重跑发现工具，按名字自动找链接并核对昵称——
+  `.venv/Scripts/python.exe -X utf8 tools/xhs_find_creators.py 博主名1 博主名2 ...`
   或手动在浏览器里打开博主主页复制地址更新配置
 - `days`：往前看几个**自然日**（含今天，默认 3；days=3 就是今天/昨天/前天整天，不会随当前时刻把白天发的内容挤出窗口）
 
@@ -174,7 +174,7 @@ review.cmd serve                                # Windows 便捷入口；macOS/L
 
 ```
 # 一次性准备 MediaCrawler（它自己的 Python 3.11+ 环境）：
-cd E:/coding/github-projects/MediaCrawler
+cd <你的 MediaCrawler 目录>
 python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\playwright install chromium
 
@@ -195,7 +195,7 @@ review.cmd feed    # 拉取并重建看板；也可以直接点页面右上角 �
 
 ## 许可证
 
-[MIT](LICENSE)（版权人 AmazarAsh）。想换其它许可证直接改 LICENSE 文件即可。
+[MIT](LICENSE)，版权人 AmazarAsh。
 
 ## 目录结构
 
