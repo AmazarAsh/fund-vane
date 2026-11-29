@@ -1420,6 +1420,7 @@ body.noscroll{overflow:hidden}
           var img = document.createElement('img');
           img.className = 'feedcover';
           img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';   // B站/小红书图床对带站外 Referer 的请求会 403，无 Referer 放行
           img.src = it.cover;
           img.alt = '';
           img.onerror = function () { img.remove(); };

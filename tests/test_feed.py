@@ -31,7 +31,15 @@ class TestFeed(unittest.TestCase):
             config.PATH = original
 
     def test_load_missing_or_broken(self):
-        self.assertIsNone(feed.load({"feed": {}}))          # 没拉过 → None，不报错
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "no_feed.json"
+            with patch.object(feed, "result_path", return_value=missing):
+                self.assertIsNone(feed.load({"feed": {}}))          # 没拉过 → None，不报错
+            broken = Path(tmp) / "feed.json"
+            broken.write_text("not json", encoding="utf-8")
+            with patch.object(feed, "result_path", return_value=broken):
+                self.assertIsNone(feed.load({"feed": {}}))          # 文件损坏 → None，不报错
 
 
 if __name__ == "__main__":
