@@ -65,7 +65,8 @@ header .asof{font-size:12px;color:var(--muted)}
 .feedcardtitle:hover{color:var(--accent)}
 .feedcard.read .feedcardtitle{color:var(--muted);font-weight:400}
 .feedcardmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:auto}
-.feedcreatorname{font-weight:600;color:var(--text);margin-right:0}
+.feedcreatorname{font-weight:600;color:var(--text);margin-right:0;text-decoration:none}
+a.feedcreatorname:hover{color:var(--accent)}
 .feedbadge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
 .feedhint{padding:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.8;max-width:640px}
 .feedhint code{background:var(--bg);border-radius:4px;padding:1px 5px}
@@ -1486,7 +1487,14 @@ body.noscroll{overflow:hidden}
     ta.onclick = function () { markRead(it.id, true); applyRead(); refreshFeedBadges(); };   // 点开原文即记已读
     body.appendChild(ta);
     var meta = el('div', 'feedcardmeta');
-    meta.appendChild(el('span', 'feedcreatorname', rec.creator));
+    var nameLink = document.createElement('a');
+    nameLink.className = 'feedcreatorname';
+    nameLink.href = rec.home || '#';
+    nameLink.target = '_blank';
+    nameLink.rel = 'noreferrer';
+    nameLink.title = '查看 TA 的主页';
+    nameLink.textContent = rec.creator;
+    meta.appendChild(nameLink);
     meta.appendChild(el('span', 'feedbadge', rec.pl === 'xhs' ? '小红书' : 'B站'));
     meta.appendChild(el('span', null, relTime(it.time)));
     body.appendChild(meta);
@@ -1507,7 +1515,7 @@ body.noscroll{overflow:hidden}
         (sec.errors || []).forEach(function (er) { errs.push({ pl: pl, er: er }); });
         (sec.creators || []).forEach(function (c) {
           (c.items || []).forEach(function (it) {
-            all.push({ it: it, pl: pl, creator: c.name || c.creator_id });
+            all.push({ it: it, pl: pl, creator: c.name || c.creator_id, home: c.home_url });
           });
         });
       });
