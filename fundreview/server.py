@@ -94,6 +94,12 @@ class _Handler(BaseHTTPRequestHandler):
                 ok, msg = app.index_reorder(cfg, str(body.get("group") or ""), body.get("ids") or [])
             elif path == "/api/index/group":
                 ok, msg = app.index_set_group(cfg, str(body.get("id") or ""), str(body.get("group") or ""))
+            elif path == "/api/fund/add":
+                ok, msg, candidates, _entry = app.fund_add(cfg, str(body.get("keyword") or ""), body.get("index"))
+                if candidates:
+                    return self._send(200, {"ok": False, "message": msg, "candidates": candidates})
+            elif path == "/api/fund/remove":
+                ok, msg = app.fund_remove(cfg, str(body.get("code") or body.get("keyword") or ""))
             elif path == "/api/update":
                 app.cmd_update(full=bool(body.get("full")), offline=False, open_browser=False)
                 return self._send(200, {"ok": True, "message": "已更新并重新生成看板"})

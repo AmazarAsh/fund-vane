@@ -1121,6 +1121,9 @@ body.noscroll{overflow:hidden}
     var enlargeBtn = el('button', 'mngbtn', '放大');
     enlargeBtn.onclick = function () { openFundLarge(fundEntry); };
     card.querySelector('.head').appendChild(enlargeBtn);
+    var rmBtn = el('button', 'mngbtn', '移除');
+    rmBtn.onclick = function () { twoStep(rmBtn, function () { api('fund/remove', { code: f.code }).then(afterOkToast); }); };
+    card.querySelector('.head').appendChild(rmBtn);
 
     var index = f.index;
     if (index && index.dates && index.dates.length) {
@@ -1280,6 +1283,28 @@ body.noscroll{overflow:hidden}
     fundCardEls.push(entry.card);
   });
   buildSide();
+
+  // ＋ 添加基金：内嵌表单，名称/代码均可（多个匹配时列出代码让用户挑）
+  var myFundsH2 = document.querySelectorAll('.colmain h2')[1];
+  var addFund = el('button', 'mngbtn', '＋ 添加基金');
+  addFund.style.marginLeft = '10px';
+  addFund.onclick = function () {
+    if (document.querySelector('.mform')) { return; }   // 已有内嵌表单开着就不再开
+    inlineForm(myFundsH2, '基金名称或 6 位代码', function (kw, form) {
+      form.remove();
+      api('fund/add', { keyword: kw }).then(function (r) {
+        if (!r.ok && r.candidates && r.candidates.length) {
+          var again = inlineForm(myFundsH2, '多个匹配，请输入代码：' + r.candidates.map(function (c) { return c.code; }).join(' / '), function (code, f2) {
+            f2.remove();
+            api('fund/add', { keyword: code }).then(afterOk);
+          });
+          return;
+        }
+        afterOk(r);
+      });
+    });
+  };
+  myFundsH2.appendChild(addFund);
 
   // 离线模式：一条全局横幅说明来源，卡片不再逐条重复
   if (DATA.offline) {

@@ -611,55 +611,77 @@ def cmd_search(keyword: str) -> int:
     return 0
 
 
-def cmd_add(keyword: str, index: str | None = None) -> int:
-    """把基金加入自选：识别名称和类型，并自动映射方向指数。"""
+def fund_add(cfg: dict, keyword: str, index: str | None = None) -> tuple[bool, str, list, dict | None]:
+    """加入基金：识别名称/代码，映射方向指数，净值与方向指数历史立即入缓存。
+
+    返回 (ok, 提示, 候选列表, 新条目)。候选列表非空表示匹配到多只，需用代码指定。
+    """
     keyword = keyword.strip()
-    cfg = config.load()
     if not re.fullmatch(r"\d{6}", keyword):
-        return cmd_search(keyword)      # 不是 6 位代码，按名称搜，让用户挑一个代码
+        hits = fund.search_fund(keyword)
+        if len(hits) == 1:
+            keyword = hits[0]["code"]
+        elif hits:
+            return False, f"“{keyword}”匹配到多只基金，请用代码指定", hits, None
+        else:
+            return False, f"没有找到基金“{keyword}”", [], None
     if any(f["code"] == keyword for f in cfg["funds"]):
-        print(f"{keyword} 已经在自选里了")
-        return 0
+        return False, f"{keyword} 已经在自选里了", [], None
     try:
-        name, _ = fund.nav_history(keyword)
+        name, bars = fund.nav_history(keyword)
     except FetchError as e:
-        print(f"没有找到基金 {keyword}：{_short(e)}")
-        return 1
+        return False, f"没有找到基金 {keyword}：{_short(e)}", [], None
+    store.save(f"fund.{keyword}", bars)              # 历史立即入缓存，看板马上有数据
     try:
         info = fund.profile(keyword)
-    except FetchError as e:
+    except FetchError:
         info = {}
-        print(f"（档案页没取到，暂时无法自动识别类型和方向指数：{_short(e)}）")
     ref = resolve.resolve_fund_index(keyword, index, info)
-    if index and not ref:
-        print(f"没有解析出“{index}”对应的指数，基金没有添加。可以换成行情代码再试。")
-        return 1
+    if ref:
+        try:
+            _, ibars = eastmoney.kline(ref["id"], _years_ago(KLINE_YEARS).strftime("%Y%m%d"))
+            store.save(ref["id"], ibars)
+        except FetchError:
+            pass                                     # 方向指数拉取失败不阻塞添加，下次 update 再补
     entry = {"code": keyword, "name": name, "type": info.get("基金类型", ""), "index": ref}
     cfg["funds"].append(entry)
     config.save(cfg)
-    print(f"已添加 {name}（{keyword}）" + (f"，{entry['type']}" if entry["type"] else ""))
+    msg = f"已添加 {name}（{keyword}）" + (f"，{entry['type']}" if entry["type"] else "")
     if ref:
-        print(f"方向指数：{ref['name'] or ref['id']}（依据：{ref['how']}）")
+        msg += f"；方向指数：{ref['name'] or ref['id']}（{ref['how']}）"
     else:
-        print("没有自动找到对应的指数。主动管理型基金可以手动指定一个，例如：\n"
-              f"  python review.py set-index {keyword} 医药")
-    return 0
+        msg += "；未自动找到方向指数，可 review.py set-index 手动指定"
+    return True, msg, [], entry
+
+
+def cmd_add(keyword: str, index: str | None = None) -> int:
+    ok, msg, candidates, _ = fund_add(config.load(), keyword, index)
+    if candidates:
+        print("匹配到多只基金，请用代码添加：")
+        for h in candidates[:10]:
+            print("  " + _pad(h["code"], 9) + h["name"] + " " + h.get("type", ""))
+        return 1
+    print(msg)
+    return 0 if ok else 1
 
 
 def _find_fund(cfg: dict, code: str) -> dict | None:
     return next((f for f in cfg["funds"] if f["code"] == code), None)
 
 
-def cmd_remove(code: str) -> int:
-    cfg = config.load()
+def fund_remove(cfg: dict, code: str) -> tuple[bool, str]:
     entry = _find_fund(cfg, code)
     if not entry:
-        print(f"自选里没有 {code}")
-        return 1
+        return False, f"自选里没有 {code}"
     cfg["funds"].remove(entry)
     config.save(cfg)
-    print(f"已移除 {entry.get('name') or code}（{code}）")
-    return 0
+    return True, f"已移除 {entry.get('name') or code}（{code}）"
+
+
+def cmd_remove(code: str) -> int:
+    ok, msg = fund_remove(config.load(), code)
+    print(msg)
+    return 0 if ok else 1
 
 
 def cmd_set_index(code: str, value: str) -> int:
