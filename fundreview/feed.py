@@ -61,6 +61,8 @@ def fetch(cfg: dict, platform: str) -> tuple[bool, str]:
     prefix = [py, "-X", "utf8"] if py else ["uv", "run"]
     cmd = prefix + ["main.py", "--platform", platform, "--type", "feed",
                     "--feed_request", str(_write_request(cfg, platform))]
+    if feed_cfg(cfg).get("headless", True):            # 默认无窗口后台拉取；扫码登录那次在 watchlist 里临时关掉
+        cmd += ["--headless", "true"]
     try:
         proc = subprocess.run(cmd, cwd=str(home), capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=FEED_TIMEOUT)

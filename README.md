@@ -181,7 +181,7 @@ python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 review.cmd feed    # 拉取并重建看板；也可以直接点页面右上角 ⟳ 更新数据
 ```
 
-**首次拉取会弹出浏览器要求扫码**（小红书 / B站各扫一次），登录态保存在 MediaCrawler 的 `browser_data/` 里，之后不用再扫。MediaCrawler 默认用 Playwright 自带 Chromium，若你的机器安全策略拦它（如 Windows 智能应用控制），把它的 `config/base_config.py` 里 `BROWSER_CHANNEL` 设为 `"msedge"` 改用系统 Edge。拉取失败时看板会如实提示原因，不会用旧数据或别的数据冒充。
+**拉取默认无窗口后台运行**，不打扰你。**首次拉取（或更换账号 / 登录态失效）需要扫码**：此时在 watchlist.json 的 feed 段临时加 `"headless": false` 跑一次（会弹浏览器显示二维码），扫完把这项删掉即可恢复后台模式；登录态保存在 MediaCrawler 的 `browser_data/` 里（换小红书账号就删 `browser_data/xhs_user_data_dir`，B站同理删 `bili_user_data_dir`）。MediaCrawler 默认用 Playwright 自带 Chromium，若你的机器安全策略拦它（如 Windows 智能应用控制），把它的 `config/base_config.py` 里 `BROWSER_CHANNEL` 设为 `"msedge"` 改用系统 Edge。拉取失败时看板会如实提示原因，不会用旧数据或别的数据冒充。
 
 ## 已知限制
 
