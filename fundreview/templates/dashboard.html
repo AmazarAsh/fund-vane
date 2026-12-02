@@ -40,6 +40,9 @@ header .asof{font-size:12px;color:var(--muted)}
 .feedcount{margin-left:4px;font-size:11px}
 /* 按日期分栏的时间流 */
 .feedwhen{font-size:12px;color:var(--muted);margin-bottom:10px}
+.feedlink{font-size:12px;color:var(--muted);margin:0 0 12px}
+.feedlink a{color:var(--accent);text-decoration:none}
+.feedlink a:hover{text-decoration:underline}
 .feedday{margin-bottom:16px}
 .feeddatehead{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}
 .feeddatelabel{font-size:14px;font-weight:600}
@@ -1508,6 +1511,15 @@ body.noscroll{overflow:hidden}
   function renderFeed() {
     var box = document.getElementById('sheet-feed');
     box.textContent = '';
+    var link = el('div', 'feedlink');
+    link.appendChild(el('span', 'feedlinklabel', '相关页面：'));
+    var ext = document.createElement('a');
+    ext.href = 'https://jzzglod.site/new.html';
+    ext.target = '_blank';
+    ext.rel = 'noreferrer';
+    ext.textContent = 'jzzglod.site/new.html';
+    link.appendChild(ext);
+    box.appendChild(link);
     // 两个平台展平成一条时间流 → 按日期分栏，只保留最近三个有动态的日期；徽章显示未读数
     var all = [];
     var errs = [];
